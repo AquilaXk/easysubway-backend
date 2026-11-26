@@ -29,6 +29,7 @@
 				<option value="ALL" th:selected="${filter.selectedStatus('ALL')}">전체 상태</option>
 				<option value="BLOCKER" th:selected="${filter.selectedStatus('BLOCKER')}">차단</option>
 				<option value="STRICT" th:selected="${filter.selectedStatus('STRICT')}">strict 가능</option>
+				<option value="UNAVAILABLE" th:selected="${filter.selectedStatus('UNAVAILABLE')}">이용 불가</option>
 				<option value="UNKNOWN_PENDING_REVIEW" th:selected="${filter.selectedStatus('UNKNOWN_PENDING_REVIEW')}">근거 확인 필요</option>
 				<option value="UNKNOWN" th:selected="${filter.selectedStatus('UNKNOWN')}">상태 미상</option>
 				<option value="CHECK_REQUIRED" th:selected="${filter.selectedStatus('CHECK_REQUIRED')}">확인 필요</option>
@@ -79,23 +80,23 @@
 				<td th:text="${row.stationId}">station-id</td>
 				<td th:insert="~{admin/fragments/missing-value :: value(${row.lineId}, '미상')}">line-id</td>
 				<td>
-					<span th:text="${row.facilityType == 'ELEVATOR' ? '엘리베이터' : (row.facilityType == 'ESCALATOR' ? '에스컬레이터' : (row.facilityType == 'WHEELCHAIR_LIFT' ? '휠체어 리프트' : (row.facilityType == 'MOVING_WALK' ? '무빙워크' : row.facilityType)))}">엘리베이터</span>
+					<span th:text="${row.facilityType == 'ELEVATOR' ? '엘리베이터' : (row.facilityType == 'ESCALATOR' ? '에스컬레이터' : (row.facilityType == 'WHEELCHAIR_LIFT' ? '휠체어 리프트' : (row.facilityType == 'DISABLED_TOILET' ? '장애인 화장실' : (row.facilityType == 'MOVING_WALK' ? '무빙워크' : row.facilityType))))}">엘리베이터</span>
 					<span class="meta" th:text="${row.facilityType}">ELEVATOR</span>
 				</td>
 				<td>
-					<span th:text="${row.evidenceKind == 'EXISTS' ? '존재' : (row.evidenceKind == 'UNKNOWN_PENDING_REVIEW' ? '근거 확인 필요' : row.evidenceKind)}">존재</span>
+					<span th:text="${row.evidenceKind == 'EXISTS' ? '존재' : (row.evidenceKind == 'NOT_INSTALLED' ? '미설치' : (row.evidenceKind == 'NO_OFFICIAL_RECORD' ? '공식 기록 없음' : (row.evidenceKind == 'UNKNOWN_PENDING_REVIEW' ? '근거 확인 필요' : row.evidenceKind)))}">존재</span>
 					<span class="meta" th:text="${row.evidenceKind}">EXISTS</span>
 				</td>
 				<td>
-					<span th:text="${row.installationStatus == 'INSTALLED' ? '설치됨' : (row.installationStatus == 'NOT_INSTALLED' ? '미설치' : row.installationStatus)}">설치됨</span>
+					<span th:text="${row.installationStatus == 'INSTALLED' ? '설치됨' : (row.installationStatus == 'NOT_INSTALLED' ? '미설치' : (row.installationStatus == 'NO_OFFICIAL_RECORD' ? '공식 기록 없음' : (row.installationStatus == 'UNKNOWN' ? '상태 미상' : row.installationStatus)))}">설치됨</span>
 					<span class="meta" th:text="${row.installationStatus}">INSTALLED</span>
 				</td>
 				<td>
-					<span th:text="${row.operationalStatus == 'AVAILABLE' ? '운행 중' : (row.operationalStatus == 'BROKEN' ? '고장' : (row.operationalStatus == 'REPAIRING' ? '수리 중' : (row.operationalStatus == 'CHECK_REQUIRED' ? '확인 필요' : (row.operationalStatus == 'UNKNOWN' ? '상태 미상' : row.operationalStatus))))}">운행 중</span>
+					<span th:text="${row.operationalStatus == 'AVAILABLE' ? '운행 중' : (row.operationalStatus == 'UNAVAILABLE' ? '이용 불가' : (row.operationalStatus == 'CHECK_REQUIRED' ? '확인 필요' : (row.operationalStatus == 'UNKNOWN' ? '상태 미상' : row.operationalStatus)))}">운행 중</span>
 					<span class="meta" th:text="${row.operationalStatus}">AVAILABLE</span>
 				</td>
 				<td>
-					<span th:text="${row.statusMeaning == 'OPERATOR_CONFIRMED' ? '운영기관 확인' : row.statusMeaning}">운영기관 확인</span>
+					<span th:text="${row.statusMeaning == 'STATIC_LOCATION' ? '정적 위치' : (row.statusMeaning == 'INSTALLATION_STATE' ? '설치 상태' : (row.statusMeaning == 'REALTIME_OPERATION' ? '실시간 운영' : (row.statusMeaning == 'OPERATOR_CONFIRMED' ? '운영기관 확인' : (row.statusMeaning == 'FIELD_VERIFIED' ? '검수 확인' : row.statusMeaning))))}">운영기관 확인</span>
 					<span class="meta" th:text="${row.statusMeaning}">OPERATOR_CONFIRMED</span>
 				</td>
 				<td>

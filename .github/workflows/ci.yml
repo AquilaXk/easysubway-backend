@@ -360,6 +360,7 @@ jobs:
           node --test tools/ci/*.test.mjs
           node --test tools/routes/*.test.mjs
           node --test tools/realtime/*.test.mjs
+          node tools/ci/check-admin-vendor-integrity.mjs
           node tools/ci/guard-anti-cheat.mjs
 
       - name: Check migration DDL compatibility

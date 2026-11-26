@@ -117,6 +117,15 @@ function adminReturnFocus(state, fallbackEl) {
 	});
 })();
 
+(function initAutoSubmitControls() {
+	document.addEventListener('change', function (event) {
+		var target = event.target;
+		if (target && target.getAttribute && target.getAttribute('data-auto-submit') === 'change' && target.form) {
+			target.form.submit();
+		}
+	});
+})();
+
 // x-show FOUC 방지(#1982 리뷰 반영): has-js 스코프 CSS로 Alpine 초기화 전 순간을 가려두고,
 // Alpine이 실제로 모든 x-show를 최초 평가한 뒤(alpine:initialized) 이 클래스를 붙여 CSS 숨김을
 // 해제한다. 그 시점부터는 x-show가 설정하는 인라인 style이 표시 여부를 전담한다.

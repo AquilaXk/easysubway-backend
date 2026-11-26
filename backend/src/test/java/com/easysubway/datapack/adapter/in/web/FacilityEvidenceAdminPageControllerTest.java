@@ -134,6 +134,44 @@ class FacilityEvidenceAdminPageControllerTest {
 			.doesNotContain("value=\"—\" placeholder=\"strict 제외 사유\"");
 	}
 
+	@Test
+	@DisplayName("시설 근거 화면은 V20 상태값과 시설 유형을 일치시켜 표시한다")
+	void facilityEvidencePageRendersV20Statuses() throws Exception {
+		jdbcTemplate.update("""
+			INSERT INTO facility_evidence (
+				id, station_id, line_id, facility_type, evidence_kind, source_id,
+				source_snapshot_id, provider_record_hash, status_meaning,
+				installation_status, operational_status, verified_at, retrieved_at,
+				freshness_expires_at, confidence, strict_route_eligible,
+				strict_route_eligible_reason, conflict_status, manual_override_id,
+				created_at
+			)
+			VALUES ('facility-evidence-toilet-unavailable', 'station-sadang', 'line-2',
+				'DISABLED_TOILET', 'NOT_INSTALLED', '%1$s',
+				'snapshot-kric-20260629', ?, 'REALTIME_OPERATION', 'NO_OFFICIAL_RECORD',
+				'UNAVAILABLE', '2026-06-29 03:00:00', '2026-06-29 03:00:00',
+				'2026-07-06 03:00:00', 80, FALSE, '이용 불가 상태',
+				'NONE', NULL, '2026-06-29 03:12:00')
+			""".formatted(SOURCE_ID),
+			"1".repeat(64)
+		);
+
+		String html = mockMvc.perform(get("/admin/datapack/facility-evidence/page")
+				.with(user("datapack-viewer").authorities(new SimpleGrantedAuthority("admin.datapack.read"))))
+			.andExpect(status().isOk())
+			.andReturn()
+			.getResponse()
+			.getContentAsString();
+
+		assertThat(html)
+			.contains("장애인 화장실")
+			.contains("이용 불가")
+			.contains("실시간 운영")
+			.contains("공식 기록 없음")
+			.contains("value=\"UNAVAILABLE\"")
+			.doesNotContain("REPAIRING");
+	}
+
 	private void insertSnapshot() {
 		jdbcTemplate.update("""
 			INSERT INTO data_source_snapshots (
