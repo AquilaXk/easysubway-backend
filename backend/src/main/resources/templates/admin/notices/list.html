@@ -41,7 +41,7 @@
 			<div class="admin-form-row-2">
 				<label>
 					대상 값
-					<input name="scopeValue" placeholder="LINE이면 노선 id, REGION이면 지역">
+					<input name="scopeValue" placeholder="LINE이면 노선 ID, REGION이면 지역">
 				</label>
 				<label>
 					만료 시각
@@ -79,7 +79,7 @@
 			</thead>
 			<tbody>
 			<tr th:if="${notices.isEmpty()}">
-				<td colspan="8"><div th:replace="~{admin/fragments/empty-state :: panel('등록된 공지가 없습니다.', '아래 등록 폼에서 공지를 추가하세요.')}"></div></td>
+				<td colspan="8"><div th:replace="~{admin/fragments/empty-state :: panel('등록된 공지가 없습니다.', '위 공지 발행 폼에서 공지를 추가하세요.')}"></div></td>
 			</tr>
 			<tr th:each="notice : ${notices}">
 				<td th:text="${notice.title}">제목</td>

@@ -86,6 +86,18 @@ class FacilityEvidenceAdminPageControllerTest {
 			.contains("name=\"commandToken\"")
 			.contains("검수 저장")
 			.doesNotContain("serviceKey");
+
+		String emptyHtml = mockMvc.perform(get("/admin/datapack/facility-evidence/page")
+				.param("query", "no-such-facility-evidence-token")
+				.with(user("datapack-viewer").authorities(new SimpleGrantedAuthority("admin.datapack.read"))))
+			.andExpect(status().isOk())
+			.andReturn()
+			.getResponse()
+			.getContentAsString();
+
+		assertThat(emptyHtml)
+			.contains("시설 근거 항목이 없습니다.")
+			.doesNotContain("시설 근거 row가 없습니다.");
 	}
 
 	@Test

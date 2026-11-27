@@ -26,7 +26,7 @@
 			<input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
 			<input type="hidden" name="commandToken" th:value="${commandTokens.next()}">
 			<div class="admin-form-row-2">
-				<label for="creative-id">Creative ID
+				<label for="creative-id">소재 ID
 					<input id="creative-id" name="id" required maxlength="64" pattern="(?!\.{1,2}$)[A-Za-z0-9._\-]{1,64}">
 				</label>
 				<label for="placement-id">노출 위치
@@ -72,7 +72,7 @@
 		<table>
 			<thead>
 			<tr>
-				<th scope="col">Creative ID</th>
+				<th scope="col">소재 ID</th>
 				<th scope="col">노출 위치</th>
 				<th scope="col">광고주</th>
 				<th scope="col">이미지</th>
@@ -85,7 +85,7 @@
 			</thead>
 			<tbody>
 			<tr th:if="${creatives.isEmpty()}">
-				<td colspan="9"><div th:replace="~{admin/fragments/empty-state :: panel('등록된 광고 소재가 없습니다.', '위 등록 폼에서 소재를 추가하세요.')}"></div></td>
+				<td colspan="9"><div th:replace="~{admin/fragments/empty-state :: panel('등록된 광고 소재가 없습니다.', '위 소재 등록·수정 폼에서 소재를 추가하세요.')}"></div></td>
 			</tr>
 			<tr th:each="row : ${creatives}">
 				<th scope="row" th:text="${row.creative.id}">creative-id</th>

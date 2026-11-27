@@ -20,6 +20,9 @@ body.admin-v3 {
 	font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Segoe UI", sans-serif;
 	-webkit-font-smoothing: antialiased;
 	-moz-osx-font-smoothing: grayscale;
+	/* 본문·카드 문구는 한국어 어절 단위로 줄바꿈하고, 공백 없는 긴 토큰만 경계에서 끊는다. */
+	word-break: keep-all;
+	overflow-wrap: break-word;
 }
 
 .admin-v3 a:focus-visible,
@@ -59,6 +62,11 @@ body.admin-v3 {
 .admin-v3 kbd,
 .admin-v3 time {
 	font-variant-numeric: tabular-nums;
+}
+
+.admin-v3 code,
+.admin-v3 kbd {
+	overflow-wrap: anywhere;
 }
 
 @media (prefers-reduced-motion: reduce) {

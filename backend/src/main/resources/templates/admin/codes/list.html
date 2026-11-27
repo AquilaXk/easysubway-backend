@@ -53,7 +53,7 @@
 			<tbody>
 			<tr th:if="${codes.isEmpty()}">
 				<td class="empty" colspan="6">
-					<div th:replace="~{admin/fragments/empty-state :: panel('등록된 코드가 없습니다.', '선택한 그룹에 코드가 없습니다. 아래에서 코드를 추가하세요.')}"></div>
+					<div th:replace="~{admin/fragments/empty-state :: panel('등록된 코드가 없습니다.', '선택한 그룹에 코드가 없습니다. 아래 코드 추가·수정 폼에서 코드를 추가하세요.')}"></div>
 				</td>
 			</tr>
 			<tr th:each="code : ${codes}">

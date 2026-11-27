@@ -101,7 +101,7 @@ class DatapackReleaseChannelAdminPageController {
 	private static boolean channelStatusMatches(ReleaseChannelView channel, String status) {
 		return switch (status) {
 			case "ALL" -> true;
-			case "ROLLBACK_AVAILABLE" -> "rollback 가능".equals(channel.rollbackLabel());
+			case "ROLLBACK_AVAILABLE" -> "롤백 가능".equals(channel.rollbackLabel());
 			default -> status.equals(channel.channel())
 				|| status.equals(channel.lastOperationType())
 				|| status.equals(channel.lastOperationStatus());
@@ -174,7 +174,7 @@ class DatapackReleaseChannelAdminPageController {
 				valueOrDash(row.previousStableCandidateId()),
 				valueOrDash(row.previousStableCandidateVersion()),
 				valueOrDash(row.previousManifestSha256()),
-				row.rollbackAvailable() ? "rollback 가능" : "rollback 불가",
+				row.rollbackAvailable() ? "롤백 가능" : "롤백 불가",
 				row.lastOperationType(),
 				row.lastOperationStatus(),
 				row.requestedBy(),

@@ -30,7 +30,7 @@
 				<option value="ALL" th:selected="${filter.selectedStatus('ALL')}">전체 상태</option>
 				<option value="BLOCKER" th:selected="${filter.selectedStatus('BLOCKER')}">차단</option>
 				<option value="STRICT" th:selected="${filter.selectedStatus('STRICT')}">strict 가능</option>
-				<option value="GENERATED_CONNECTOR" th:selected="${filter.selectedStatus('GENERATED_CONNECTOR')}">생성 connector</option>
+				<option value="GENERATED_CONNECTOR" th:selected="${filter.selectedStatus('GENERATED_CONNECTOR')}">생성 연결선</option>
 				<option value="UNKNOWN" th:selected="${filter.selectedStatus('UNKNOWN')}">UNKNOWN</option>
 				<option value="STALE" th:selected="${filter.selectedStatus('STALE')}">STALE</option>
 				<option value="MISSING" th:selected="${filter.selectedStatus('MISSING')}">MISSING</option>
@@ -70,7 +70,7 @@
 			<tbody>
 			<tr th:if="${routeGateRows.isEmpty()}">
 				<td colspan="12">
-					<div th:replace="~{admin/fragments/empty-state :: panel('경로 게이트 row가 없습니다.', '검색어·상태·스냅샷 필터를 조정해 보세요.')}"></div>
+					<div th:replace="~{admin/fragments/empty-state :: panel('경로 게이트 항목이 없습니다.', '검색어·상태·스냅샷 필터를 조정해 보세요.')}"></div>
 				</td>
 			</tr>
 			<tr th:each="row : ${routeGateRows}">

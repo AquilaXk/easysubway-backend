@@ -98,6 +98,8 @@ class AdminAdsPageControllerTest {
 
 		assertThat(html)
 			.contains("<h1>광고 소재</h1>")
+			.contains("소재 ID")
+			.doesNotContain("Creative ID")
 			.contains("for=\"creative-id\"")
 			.contains("pattern=\"(?!\\.{1,2}$)[A-Za-z0-9._\\-]{1,64}\"")
 			.contains("for=\"placement-id\"")

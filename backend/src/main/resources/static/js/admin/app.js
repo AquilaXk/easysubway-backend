@@ -13,13 +13,33 @@
 // app.js는 defer라 이 시점에 document.body가 존재한다.
 document.body.classList.add('has-js');
 
-// 토스트 라이브 영역을 .admin-shell 밖(body 직속)으로 승격해 드로어·커맨드 팔레트 inert 차단을 피한다.
-(function promoteToastRegions() {
-	var regions = document.querySelectorAll('.admin-shell .toast-region');
-	for (var i = 0; i < regions.length; i += 1) {
-		document.body.appendChild(regions[i]);
+// 토스트 라이브 영역을 .admin-shell 밖(body 직속) 단일 노드로 유지해
+// 드로어·커맨드 팔레트 inert 차단과 HTMX swap 이후 중복 잔류를 막는다.
+function promoteToastRegions() {
+	if (!document.body) return;
+	var allRegions = document.querySelectorAll('.toast-region');
+	if (!allRegions.length) return;
+	var canonical = null;
+	for (var i = 0; i < allRegions.length; i += 1) {
+		if (allRegions[i].parentElement === document.body) {
+			canonical = allRegions[i];
+			break;
+		}
 	}
-})();
+	if (!canonical) {
+		canonical = allRegions[0];
+		document.body.appendChild(canonical);
+	}
+	for (var j = 0; j < allRegions.length; j += 1) {
+		if (allRegions[j] !== canonical && allRegions[j].parentNode) {
+			allRegions[j].parentNode.removeChild(allRegions[j]);
+		}
+	}
+}
+promoteToastRegions();
+document.addEventListener('htmx:afterSwap', promoteToastRegions);
+document.addEventListener('htmx:afterSettle', promoteToastRegions);
+document.addEventListener('htmx:historyRestore', promoteToastRegions);
 
 // 오버레이 포커스 트랩(#2416): 드로어·커맨드 팔레트·알림 패널이 Tab/Shift+Tab을 순환하고
 // 닫을 때 트리거로 포커스를 복원한다. CSP 빌드 Alpine은 표현식을 쓰지 않으므로 공유 헬퍼로 둔다.

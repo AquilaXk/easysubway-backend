@@ -1672,7 +1672,7 @@
 	display: flex;
 	flex-direction: column;
 	gap: 8px;
-	max-width: 360px;
+	max-width: min(360px, calc(100vw - 32px));
 }
 
 .toast-region .toast-item {
@@ -1689,6 +1689,11 @@
 	font-size: var(--admin-fs-control);
 	font-weight: var(--admin-w-medium);
 	box-shadow: var(--admin-shadow-card);
+}
+
+.toast-region .toast-item > span {
+	min-width: 0;
+	overflow-wrap: anywhere;
 }
 
 .toast-region .toast-item.is-good {

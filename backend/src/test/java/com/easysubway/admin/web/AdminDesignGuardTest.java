@@ -1013,7 +1013,12 @@ class AdminDesignGuardTest {
 			.contains(".admin-v3.has-js .table-toolbar-unified .admin-toolbar-sheet-trigger");
 		assertThat(read("backend/src/main/resources/static/js/admin/app.js"))
 			.contains("promoteToastRegions")
+			.contains("htmx:afterSwap")
+			.contains("htmx:afterSettle")
 			.contains("has-command-palette-open");
+		assertThat(read(CSS_FOUNDATION))
+			.contains("word-break: keep-all;")
+			.contains("overflow-wrap: break-word;");
 		assertThat(read(CSS_SHELL))
 			.contains(".has-command-palette-open .admin-sidebar");
 	}

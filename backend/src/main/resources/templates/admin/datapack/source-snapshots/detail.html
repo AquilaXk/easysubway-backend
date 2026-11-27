@@ -4,7 +4,7 @@
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<meta name="htmx-config" content='{"includeIndicatorStyles":false}'>
-	<title th:text="${snapshot.snapshotId + ' Source Snapshot'}">Source Snapshot</title>
+	<title th:text="${snapshot.snapshotId + ' 원천 스냅샷'}">원천 스냅샷</title>
 	<link rel="stylesheet" th:href="@{/css/admin-v3.css}">
 </head>
 <body class="admin-v3">
@@ -17,7 +17,7 @@
 	<header class="admin-page-head">
 		<div>
 			<h1 th:text="${snapshot.snapshotId}">snapshot-id</h1>
-			<p>raw 전문은 노출하지 않고 source snapshot metadata와 evidence 위치만 표시합니다.</p>
+			<p>원문 전문은 노출하지 않고 원천 스냅샷 메타데이터와 증거 위치만 표시합니다.</p>
 		</div>
 		<div class="admin-actions">
 			<a class="admin-btn plain" th:href="@{/admin/datapack/source-snapshots/page}">목록</a>

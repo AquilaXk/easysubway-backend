@@ -29,7 +29,7 @@
 			<thead>
 			<tr>
 				<th scope="col">작업 ID</th>
-				<th scope="col">Spring Batch job</th>
+				<th scope="col">Spring Batch 잡</th>
 				<th scope="col">이름</th>
 				<th scope="col">재처리 정책</th>
 				<th scope="col">신규 실행</th>
@@ -40,7 +40,7 @@
 				<td th:text="${job.id}">transit-master-collection</td>
 				<td th:text="${job.jobName}">transitMasterCollectionJob</td>
 				<td th:text="${job.label}">도시철도 마스터 수집</td>
-				<td th:text="${job.retryEnabled ? '실패·retryable 실행만 허용' : '재처리 불가'}">실패·retryable 실행만 허용</td>
+				<td th:text="${job.retryEnabled ? '실패·재처리 가능 실행만 허용' : '재처리 불가'}">실패·재처리 가능 실행만 허용</td>
 				<td>
 					<details class="admin-run-confirm">
 						<summary th:text="${job.running ? '실행 중' : '새로 실행…'}">새로 실행…</summary>
@@ -116,7 +116,7 @@
 				<th scope="col">요청자</th>
 				<th scope="col">시작</th>
 				<th scope="col">완료</th>
-				<th scope="col">Step</th>
+				<th scope="col">단계</th>
 				<th scope="col">실패 사유</th>
 				<th scope="col">재처리</th>
 			</tr>
