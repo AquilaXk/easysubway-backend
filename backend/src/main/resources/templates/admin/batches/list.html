@@ -91,7 +91,7 @@
 						</thead>
 						<tbody>
 						<tr th:each="cell : ${history.table}">
-							<td th:text="${cell.startedAt}">2026-06-27T00:00</td>
+							<td th:text="${#strings.replace(cell.startedAt, 'T', ' ')}">2026-06-27 00:00</td>
 							<td th:text="${cell.statusLabel}">완료</td>
 							<td th:text="${cell.durationLabel}">120ms</td>
 						</tr>

@@ -127,8 +127,8 @@ public class DevOpsPortalFixtureSeeder implements ApplicationRunner {
 			openStart,
 			null,
 			null,
-			"sadang",
-			"LINE_2"
+			"station-sadang",
+			"seoul-4"
 		);
 		incidentRepository.save(active);
 		incidentRepository.saveTransition(new AdminIncidentTransition(
@@ -204,15 +204,15 @@ public class DevOpsPortalFixtureSeeder implements ApplicationRunner {
 		}
 		saveRouteSearchPort.saveRouteSearch(new RouteSearchResult(
 			"dev-search-001",
-			"seoul",
-			"서울역",
-			"sadang",
+			"station-sangnoksu",
+			"상록수",
+			"station-sadang",
 			"사당",
 			MobilityType.WHEELCHAIR,
 			RouteSearchStatus.FOUND,
-			"LINE_4",
+			"seoul-4",
 			"4호선",
-			18,
+			24,
 			List.of(),
 			List.of(),
 			List.of(),
@@ -220,15 +220,15 @@ public class DevOpsPortalFixtureSeeder implements ApplicationRunner {
 		));
 		saveRouteSearchPort.saveRouteSearch(new RouteSearchResult(
 			"dev-search-002",
-			"gyodae",
-			"교대",
-			"gangnam",
-			"강남",
+			"station-sadang",
+			"사당",
+			"station-sangnoksu",
+			"상록수",
 			MobilityType.STROLLER,
 			RouteSearchStatus.FOUND,
-			"LINE_2",
-			"2호선",
-			12,
+			"seoul-4",
+			"4호선",
+			24,
 			List.of(),
 			List.of(),
 			List.of(),

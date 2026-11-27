@@ -57,6 +57,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @Controller
 class AdminOverviewPageController {
 	private static final DateTimeFormatter SNAPSHOT_TIME_FORMAT = DateTimeFormatter.ofPattern("HH:mm");
+	private static final DateTimeFormatter RUN_TIME_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
 
 	private final DataQualityUseCase dataQualityUseCase;
 	private final FacilityReportUseCase facilityReportUseCase;
@@ -468,11 +469,15 @@ class AdminOverviewPageController {
 				run.source().name(),
 				run.status().name(),
 				run.requestedBy(),
-				String.valueOf(run.startedAt()),
-				String.valueOf(run.completedAt()),
+				formatRunTime(run.startedAt()),
+				formatRunTime(run.completedAt()),
 				run.collectedCount(),
 				run.failureMessage()
 			);
+		}
+
+		private static String formatRunTime(LocalDateTime dateTime) {
+			return dateTime == null ? null : BusinessTime.fromUtcLocal(dateTime).format(RUN_TIME_FORMAT);
 		}
 	}
 

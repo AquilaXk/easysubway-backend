@@ -79,14 +79,21 @@
 					label: '건수',
 					data: data.values,
 					backgroundColor: colors,
-					borderColor: colors
+					borderColor: colors,
+					borderRadius: 4,
+					maxBarThickness: 56
 				}]
 			},
 			options: {
 				responsive: true,
 				maintainAspectRatio: false,
 				plugins: { legend: { display: type !== 'bar', position: 'bottom' } },
-				scales: type === 'bar' ? { y: { beginAtZero: true } } : {}
+				scales: type === 'bar' ? {
+					y: {
+						beginAtZero: true,
+						ticks: { precision: 0 }
+					}
+				} : {}
 			}
 		});
 	}

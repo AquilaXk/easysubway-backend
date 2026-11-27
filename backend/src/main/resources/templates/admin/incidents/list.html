@@ -49,32 +49,32 @@
 				<table>
 					<thead>
 					<tr>
-						<th scope="col">ID</th>
+						<th scope="col">ID·출처</th>
 						<th scope="col">심각도</th>
 						<th scope="col">상태</th>
-						<th scope="col">출처</th>
 						<th scope="col">요약</th>
-						<th scope="col">담당자</th>
-						<th scope="col">시작</th>
-						<th scope="col">해결</th>
+						<th scope="col">시각</th>
 						<th scope="col">타임라인·전이</th>
 					</tr>
 					</thead>
 					<tbody>
 					<tr th:if="${incidents.isEmpty()}">
-						<td class="empty" colspan="9">
+						<td class="empty" colspan="6">
 							<div th:replace="~{admin/fragments/empty-state :: panel('최근 인시던트가 없습니다.', '접수되면 여기에 표시됩니다.')}"></div>
 						</td>
 					</tr>
 					<tr th:each="incident : ${incidents}">
-						<td class="col-nowrap" th:text="${incident.incidentId}">INC-1</td>
+						<td class="col-nowrap">
+							<strong th:text="${incident.incidentId}">INC-1</strong>
+							<span class="col-meta" th:text="${incident.source + (!#strings.isEmpty(incident.owner) ? ' · ' + incident.owner : '')}">HEALTH</span>
+						</td>
 						<td class="col-nowrap" th:text="${incident.severity}">MAJOR</td>
 						<td class="col-nowrap"><span th:replace="~{admin/fragments/shell :: status(${incident.statusLabel}, ${incident.open} ? 'warn' : 'good')}">접수</span></td>
-						<td class="col-nowrap" th:text="${incident.source}">HEALTH</td>
 						<td class="col-summary" th:text="${incident.summary}">요약</td>
-						<td class="col-nowrap" th:text="${incident.owner}">admin</td>
-						<td class="col-nowrap" th:text="${incident.openedAt}">2026-06-27T00:00</td>
-						<td class="col-nowrap" th:insert="~{admin/fragments/missing-value :: value(${incident.resolvedAt}, '없음')}">—</td>
+						<td class="col-nowrap">
+							<span th:text="${incident.openedAt}">2026-06-27 00:00</span>
+							<span class="col-meta">해결 <th:block th:insert="~{admin/fragments/missing-value :: value(${incident.resolvedAt}, '없음')}">—</th:block></span>
+						</td>
 						<td>
 							<details class="admin-incident-detail">
 								<summary th:text="${'타임라인 (' + incident.timeline.size() + '건)'}">타임라인</summary>

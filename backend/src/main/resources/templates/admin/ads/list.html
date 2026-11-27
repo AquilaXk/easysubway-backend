@@ -32,32 +32,37 @@
 					<thead>
 					<tr>
 						<th scope="col">소재 ID</th>
-						<th scope="col">노출 위치</th>
-						<th scope="col">광고주</th>
-						<th scope="col">이미지</th>
-						<th scope="col">랜딩</th>
+						<th scope="col">광고주·위치</th>
+						<th scope="col">링크</th>
 						<th scope="col">대체텍스트</th>
-						<th scope="col">시작 (한국 시간)</th>
-						<th scope="col">종료 (한국 시간)</th>
+						<th scope="col">노출 기간 (KST)</th>
 						<th scope="col">상태·액션</th>
 					</tr>
 					</thead>
 					<tbody>
 					<tr th:if="${creatives.isEmpty()}">
-						<td class="empty" colspan="9"><div th:replace="~{admin/fragments/empty-state :: panel('등록된 광고 소재가 없습니다.', '위 소재 등록·수정 폼에서 소재를 추가하세요.')}"></div></td>
+						<td class="empty" colspan="6"><div th:replace="~{admin/fragments/empty-state :: panel('등록된 광고 소재가 없습니다.', '소재 등록·수정 폼에서 소재를 추가하세요.')}"></div></td>
 					</tr>
 					<tr th:each="row : ${creatives}">
 						<th scope="row" th:text="${row.creative.id}">creative-id</th>
-						<td th:text="${row.creative.placementId}">route-result-bottom</td>
-						<td th:text="${row.creative.advertiserName}">광고주</td>
-						<td><a th:href="${row.creative.imageUrl}" rel="noopener noreferrer"
-						       th:aria-label="${row.creative.id + ' ' + row.creative.advertiserName + ' 이미지 열기'}">이미지 열기</a></td>
-						<td><a th:href="${row.creative.landingUrl}" rel="noopener noreferrer"
-						       th:aria-label="${row.creative.id + ' ' + row.creative.advertiserName + ' 랜딩 페이지 열기'}">랜딩 열기</a></td>
+						<td class="col-nowrap">
+							<strong th:text="${row.creative.advertiserName}">광고주</strong>
+							<span class="col-meta" th:text="${row.creative.placementId}">route-result-bottom</span>
+						</td>
+						<td class="col-nowrap">
+							<div class="admin-inline-links">
+								<a th:href="${row.creative.imageUrl}" rel="noopener noreferrer"
+								   th:aria-label="${row.creative.id + ' ' + row.creative.advertiserName + ' 이미지 열기'}">이미지 열기</a>
+								<a th:href="${row.creative.landingUrl}" rel="noopener noreferrer"
+								   th:aria-label="${row.creative.id + ' ' + row.creative.advertiserName + ' 랜딩 페이지 열기'}">랜딩 열기</a>
+							</div>
+						</td>
 						<td th:text="${row.creative.altText}">대체텍스트</td>
-						<td th:text="${row.startsAtKst}">2026-07-11 00:00</td>
-						<td th:if="${row.endsAtKst != null}" th:text="${row.endsAtKst}">2026-07-12 00:00</td>
-						<td th:unless="${row.endsAtKst != null}" th:insert="~{admin/fragments/missing-value :: value(null, '없음')}">—</td>
+						<td class="col-nowrap">
+							<span th:text="${row.startsAtKst}">2026-07-11 00:00</span>
+							<span class="col-meta" th:if="${row.endsAtKst != null}" th:text="${'~ ' + row.endsAtKst}">~ 2026-07-12 00:00</span>
+							<span class="col-meta" th:unless="${row.endsAtKst != null}">종료: <th:block th:insert="~{admin/fragments/missing-value :: value(null, '없음')}">—</th:block></span>
+						</td>
 						<td>
 							<span th:replace="~{admin/fragments/shell :: status(${row.creative.enabled ? '활성' : '비활성'}, ${row.creative.enabled ? 'good' : 'neutral'})}">비활성</span>
 							<form class="admin-inline-action-form" method="post"

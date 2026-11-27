@@ -55,15 +55,15 @@
 		<table>
 			<thead>
 			<tr>
-				<th scope="col">수집 대상</th>
-				<th scope="col">상태</th>
-				<th scope="col">요청자</th>
-				<th scope="col">시작</th>
-				<th scope="col">완료</th>
-				<th scope="col">수집 건수</th>
+				<th scope="col" class="col-nowrap">수집 대상</th>
+				<th scope="col" class="col-nowrap">상태</th>
+				<th scope="col" class="col-nowrap">요청자</th>
+				<th scope="col" class="col-nowrap">시작</th>
+				<th scope="col" class="col-nowrap">완료</th>
+				<th scope="col" class="col-nowrap">수집 건수</th>
 				<th scope="col">단계</th>
 				<th scope="col">실패 사유</th>
-				<th scope="col">재시도</th>
+				<th scope="col" class="col-nowrap">재시도</th>
 				<th scope="col">다음 행동</th>
 			</tr>
 			</thead>
@@ -72,12 +72,12 @@
 				<td class="empty" colspan="10"><div th:replace="~{admin/fragments/empty-state :: panel('최근 실행 기록이 없습니다.', '수집이 실행되면 여기에 표시됩니다.')}"></div></td>
 			</tr>
 			<tr th:each="run : ${runs}">
-				<td th:text="${run.sourceLabel}">도시철도 마스터</td>
-				<td><span th:replace="~{admin/fragments/shell :: statusAuto(${run.statusLabel})}">완료</span></td>
-				<td th:text="${run.requestedBy}">admin-user</td>
-				<td th:text="${run.startedAt != null ? #temporals.format(run.startedAt, 'yyyy-MM-dd HH:mm') : '없음'}">2026-06-15 10:00</td>
-				<td th:insert="~{admin/fragments/missing-value :: value(${run.completedAtLabel()}, '없음')}">2026-06-15 10:01</td>
-				<td th:text="${run.collectedCount}">13</td>
+				<td class="col-nowrap" th:text="${run.sourceLabel}">도시철도 마스터</td>
+				<td class="col-nowrap"><span th:replace="~{admin/fragments/shell :: statusAuto(${run.statusLabel})}">완료</span></td>
+				<td class="col-nowrap" th:text="${run.requestedBy}">admin-user</td>
+				<td class="col-nowrap" th:text="${run.startedAt != null ? #temporals.format(run.startedAt, 'yyyy-MM-dd HH:mm') : '없음'}">2026-06-15 10:00</td>
+				<td class="col-nowrap" th:insert="~{admin/fragments/missing-value :: value(${run.completedAt != null ? #temporals.format(run.completedAt, 'yyyy-MM-dd HH:mm') : null}, '없음')}">2026-06-15 10:01</td>
+				<td class="col-nowrap cell-num" th:text="${run.collectedCount}">13</td>
 				<td>
 					<details class="admin-step-accordion" th:attr="open=${run.failedStepCount() > 0} ? 'open' : null">
 						<summary th:text="${run.stepSummaryLabel()}">단계 3개</summary>

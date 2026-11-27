@@ -114,7 +114,7 @@
 				<td th:text="${row.previousStatus}">진행 중</td>
 				<td th:text="${row.newStatus}">확인 완료</td>
 				<td th:text="${row.changedBy}">worker</td>
-				<td th:text="${row.changedAt}">2026-06-20</td>
+				<td th:text="${row.changedAt != null ? #temporals.format(row.changedAt, 'yyyy-MM-dd HH:mm') : '없음'}">2026-06-20 09:00</td>
 			</tr>
 			</tbody>
 		</table>

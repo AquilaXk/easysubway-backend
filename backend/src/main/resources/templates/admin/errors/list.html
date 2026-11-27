@@ -75,8 +75,8 @@
 						<span th:text="${event.pathPattern()}">/api/example</span>
 					</td>
 					<td th:text="${event.occurrenceCount()}">1</td>
-					<td th:text="${event.firstOccurredAt()}">2026-07-01T00:00:00Z</td>
-					<td th:text="${event.lastOccurredAt()}">2026-07-01T00:00:00Z</td>
+					<td th:text="${event.firstOccurredAt() != null ? #temporals.format(event.firstOccurredAt().atZone(T(com.easysubway.common.time.BusinessTime).ZONE), 'yyyy-MM-dd HH:mm') : '없음'}">2026-07-01 09:00</td>
+					<td th:text="${event.lastOccurredAt() != null ? #temporals.format(event.lastOccurredAt().atZone(T(com.easysubway.common.time.BusinessTime).ZONE), 'yyyy-MM-dd HH:mm') : '없음'}">2026-07-01 09:00</td>
 					<td>
 						<code th:text="${event.sampleCorrelationId()}">corr-id</code>
 						<button type="button" class="tiny-btn outline" x-data="copyField" x-on:click="copy"

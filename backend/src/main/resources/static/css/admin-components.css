@@ -171,6 +171,7 @@
 }
 
 .admin-table-scroll {
+	position: relative;
 	max-width: 100%;
 	max-block-size: min(70vh, 640px);
 	overflow: auto;
@@ -858,6 +859,18 @@
 	align-items: center;
 	gap: 4px;
 	color: inherit;
+	text-decoration: none;
+	transition: color var(--admin-transition-fast);
+}
+
+.admin-v3 table th[aria-sort] a:hover {
+	color: var(--admin-accent);
+}
+
+.admin-v3 table th[aria-sort="none"] a::after {
+	content: "↕";
+	font-size: 10px;
+	opacity: 0.45;
 }
 
 .admin-v3 table th[aria-sort="ascending"] a::after {
@@ -3863,13 +3876,24 @@ label.admin-radio input[type="radio"] {
 
 .admin-v3 .admin-ops-split {
 	display: grid;
-	grid-template-columns: minmax(0, 1.55fr) minmax(350px, 0.95fr);
-	gap: 20px;
+	grid-template-columns: minmax(0, 1fr) minmax(308px, 336px);
+	gap: 18px;
 	align-items: start;
 }
 
 .admin-v3 .admin-ops-split-main {
 	min-width: 0;
+}
+
+.admin-v3 .admin-ops-split-main .admin-table-scroll > table {
+	min-width: 0;
+}
+
+.admin-v3 .admin-ops-split-main .admin-table-scroll > table th,
+.admin-v3 .admin-ops-split-main .admin-table-scroll > table td {
+	padding: 9px 10px;
+	font-size: 13px;
+	line-height: 1.45;
 }
 
 .admin-v3 .admin-ops-split-main .admin-table-scroll > table th,
@@ -3884,7 +3908,21 @@ label.admin-radio input[type="radio"] {
 }
 
 .admin-v3 .col-summary {
-	min-width: 200px;
+	min-width: 130px;
+}
+
+.admin-v3 .col-meta {
+	display: block;
+	margin-top: 2px;
+	font-size: var(--admin-fs-meta);
+	font-weight: var(--admin-w-body);
+	color: var(--admin-ink-3);
+}
+
+.admin-v3 .admin-inline-links {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 10px;
 }
 
 .admin-v3 .admin-ops-split-side {

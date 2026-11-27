@@ -86,8 +86,8 @@
 				<td th:text="${run.source}">TRANSIT_MASTER</td>
 				<td th:text="${run.status}">COMPLETED</td>
 				<td th:text="${run.requestedBy}">admin</td>
-				<td th:text="${run.startedAt}">2026-06-20</td>
-				<td th:text="${run.completedAt}">2026-06-20</td>
+				<td th:text="${run.startedAt != null ? run.startedAt : '없음'}">2026-06-20 09:00</td>
+				<td th:insert="~{admin/fragments/missing-value :: value(${run.completedAt}, '없음')}">—</td>
 				<td th:text="${run.collectedCount}">0</td>
 				<td th:text="${run.failureMessage ?: '-'}">-</td>
 			</tr>

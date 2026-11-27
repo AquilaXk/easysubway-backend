@@ -30,30 +30,32 @@
 				<table>
 					<thead>
 					<tr>
-						<th scope="col">제목</th>
+						<th scope="col">제목·본문</th>
 						<th scope="col">대상</th>
 						<th scope="col">심각도</th>
-						<th scope="col">본문</th>
-						<th scope="col">게시</th>
-						<th scope="col">만료</th>
+						<th scope="col">게시·만료</th>
 						<th scope="col">발행자</th>
 						<th scope="col">액션</th>
 					</tr>
 					</thead>
 					<tbody>
 					<tr th:if="${notices.isEmpty()}">
-						<td class="empty" colspan="8"><div th:replace="~{admin/fragments/empty-state :: panel('등록된 공지가 없습니다.', '위 공지 발행 폼에서 공지를 추가하세요.')}"></div></td>
+						<td class="empty" colspan="6"><div th:replace="~{admin/fragments/empty-state :: panel('등록된 공지가 없습니다.', '공지 발행 폼에서 공지를 추가하세요.')}"></div></td>
 					</tr>
 					<tr th:each="notice : ${notices}">
-						<td th:text="${notice.title}">제목</td>
-						<td th:text="${notice.scope + ' ' + notice.scopeValue}">대상</td>
-						<td><span th:with="sev=${#strings.toString(notice.severity)}"
+						<td class="col-summary">
+							<strong th:text="${notice.title}">제목</strong>
+							<span class="col-meta" th:text="${notice.body}">본문</span>
+						</td>
+						<td class="col-nowrap" th:text="${notice.scope + ' ' + notice.scopeValue}">대상</td>
+						<td class="col-nowrap"><span th:with="sev=${#strings.toString(notice.severity)}"
 						          th:replace="~{admin/fragments/shell :: status(${notice.severity}, ${sev == 'CRITICAL' ? 'bad' : (sev == 'WARN' or sev == 'WARNING' ? 'warn' : 'info')})}">INFO</span></td>
-						<td th:text="${notice.body}">본문</td>
-						<td th:text="${notice.publishedAt}">2026-07-09T10:00</td>
-						<td th:insert="~{admin/fragments/missing-value :: value(${notice.expiresAt}, '없음')}">—</td>
-						<td th:text="${notice.publishedBy}">operator</td>
-						<td>
+						<td class="col-nowrap">
+							<span th:text="${notice.publishedAt}">2026-07-09T10:00</span>
+							<span class="col-meta">만료 <th:block th:insert="~{admin/fragments/missing-value :: value(${notice.expiresAt}, '없음')}">—</th:block></span>
+						</td>
+						<td class="col-nowrap" th:text="${notice.publishedBy}">operator</td>
+						<td class="col-nowrap">
 							<form method="post"
 							      th:action="@{/admin/notices/{id}/unpublish/page(id=${notice.id})}">
 								<input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">

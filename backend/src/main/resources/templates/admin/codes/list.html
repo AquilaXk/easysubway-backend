@@ -57,16 +57,16 @@
 			<tbody>
 			<tr th:if="${codes.isEmpty()}">
 				<td class="empty" colspan="6">
-					<div th:replace="~{admin/fragments/empty-state :: panel('등록된 코드가 없습니다.', '선택한 그룹에 코드가 없습니다. 아래 코드 추가·수정 폼에서 코드를 추가하세요.')}"></div>
+					<div th:replace="~{admin/fragments/empty-state :: panel('등록된 코드가 없습니다.', '선택한 그룹에 코드가 없습니다. 코드 추가·수정 폼에서 코드를 추가하세요.')}"></div>
 				</td>
 			</tr>
 			<tr th:each="code : ${codes}">
-				<td th:text="${code.code}">DUPLICATE</td>
-				<td th:text="${code.displayName}">중복 제보</td>
+				<td class="col-nowrap" th:text="${code.code}">DUPLICATE</td>
+				<td class="col-nowrap" th:text="${code.displayName}">중복 제보</td>
 				<td th:text="${code.description}">설명</td>
-				<td th:text="${code.sortOrder}">10</td>
-				<td><span th:replace="~{admin/fragments/shell :: status(${code.enabledLabel}, ${code.enabled} ? 'good' : 'neutral')}">선택 가능</span></td>
-				<td>
+				<td class="col-nowrap cell-num" th:text="${code.sortOrder}">10</td>
+				<td class="col-nowrap"><span th:replace="~{admin/fragments/shell :: status(${code.enabledLabel}, ${code.enabled} ? 'good' : 'neutral')}">선택 가능</span></td>
+				<td class="col-nowrap">
 					<form th:if="${code.enabled and !code.requiredIncidentCode}" th:action="@{'/admin/codes/' + ${code.groupCode} + '/' + ${code.code} + '/disable'}" method="post">
 						<input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
 						<input type="hidden" name="commandToken" th:value="${commandTokens.next()}">

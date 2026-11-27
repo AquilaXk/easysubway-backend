@@ -2,6 +2,10 @@ package com.easysubway.admin.adapter.in.web;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.easysubway.collection.domain.DataCollectionRun;
+import com.easysubway.collection.domain.DataCollectionSource;
+import com.easysubway.collection.domain.DataCollectionStatus;
+import java.time.LocalDateTime;
 import org.junit.jupiter.api.Test;
 
 class AdminDashboardWeeklyBarLevelTest {
@@ -24,5 +28,17 @@ class AdminDashboardWeeklyBarLevelTest {
 		AdminOverviewPageController.WeeklyReportDay day = new AdminOverviewPageController.WeeklyReportDay(
 			"토", "11.28", "—", false, true);
 		assertThat(day.barLevel()).isEqualTo("none");
+	}
+
+	@Test
+	void 시스템_수집_이력_행은_UTC_시각을_KST_표시형식으로_변환하고_미완료를_null로_유지한다() {
+		LocalDateTime utcStart = LocalDateTime.of(2026, 11, 27, 0, 15);
+		DataCollectionRun running = new DataCollectionRun(
+			"run-1", DataCollectionSource.TRANSIT_MASTER, DataCollectionStatus.RUNNING,
+			"devadmin", utcStart, null, 0, null, false, "진행 중");
+
+		AdminOverviewPageController.CollectionRunRow row = AdminOverviewPageController.CollectionRunRow.from(running);
+		assertThat(row.startedAt()).isEqualTo("2026-11-27 09:15");
+		assertThat(row.completedAt()).isNull();
 	}
 }

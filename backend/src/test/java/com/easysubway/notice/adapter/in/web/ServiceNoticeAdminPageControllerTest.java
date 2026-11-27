@@ -59,7 +59,7 @@ class ServiceNoticeAdminPageControllerTest {
 			.contains("운행 공지")
 			.contains("name=\"commandToken\"")
 			.contains("등록된 공지가 없습니다.")
-			.contains("위 공지 발행 폼에서 공지를 추가하세요.")
+			.contains("공지 발행 폼에서 공지를 추가하세요.")
 			.doesNotContain("아래 등록 폼");
 
 		LocalDateTime utcExpiresAt = LocalDateTime.now(ZoneOffset.UTC).plusHours(1).withSecond(0).withNano(0);
