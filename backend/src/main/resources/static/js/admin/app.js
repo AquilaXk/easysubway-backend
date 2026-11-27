@@ -66,6 +66,44 @@ function adminReturnFocus(state, fallbackEl) {
 	}
 }
 
+function adminSetInert(selectors, isInert) {
+	if (typeof HTMLElement === 'undefined' || !('inert' in HTMLElement.prototype)) {
+		return;
+	}
+	selectors.forEach(function (selector) {
+		var nodes = document.querySelectorAll(selector);
+		for (var i = 0; i < nodes.length; i += 1) {
+			nodes[i].inert = !!isInert;
+		}
+	});
+}
+
+function adminIsEditableTarget(target) {
+	if (!target) {
+		return false;
+	}
+	var tag = target.tagName;
+	return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target.isContentEditable;
+}
+
+document.addEventListener('keydown', function (event) {
+	if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) {
+		return;
+	}
+	if (event.key === '/' && !adminIsEditableTarget(event.target)) {
+		event.preventDefault();
+		window.dispatchEvent(new CustomEvent('admin-command-palette-open'));
+	}
+});
+
+document.addEventListener('click', function (event) {
+	var kbd = event.target && event.target.closest ? event.target.closest('.admin-topbar-search .admin-search-kbd') : null;
+	if (kbd) {
+		event.preventDefault();
+		window.dispatchEvent(new CustomEvent('admin-command-palette-open'));
+	}
+});
+
 // htmx 전역 피드백(#2416): topbar 인디케이터·실패 토스트. no-JS 폴백(form GET·링크)은 그대로다.
 (function initHtmxFeedback() {
 	var indicator = document.getElementById('admin-htmx-indicator');
@@ -254,16 +292,49 @@ document.addEventListener('alpine:init', function () {
 			message: '',
 			tone: 'good',
 			visible: false,
+			timerId: null,
+			durationMs: 4500,
 			get toneClass() {
 				return 'is-' + this.tone;
+			},
+			clearTimer: function () {
+				if (this.timerId !== null) {
+					clearTimeout(this.timerId);
+					this.timerId = null;
+				}
+			},
+			scheduleHide: function () {
+				this.clearTimer();
+				if (!this.visible) {
+					return;
+				}
+				var self = this;
+				this.timerId = setTimeout(function () {
+					self.hide();
+				}, this.durationMs);
+			},
+			pauseTimer: function () {
+				this.clearTimer();
+			},
+			resumeTimer: function () {
+				if (this.visible) {
+					this.scheduleHide();
+				}
 			},
 			show: function (event) {
 				var detail = event && event.detail ? event.detail : {};
 				this.message = detail.message || '';
 				this.tone = detail.tone || 'good';
 				this.visible = this.message !== '';
+				this.durationMs = this.tone === 'failure' ? 8500 : (this.tone === 'warning' ? 6500 : 4500);
+				if (this.visible) {
+					this.scheduleHide();
+				} else {
+					this.clearTimer();
+				}
 			},
 			hide: function () {
+				this.clearTimer();
 				this.visible = false;
 			},
 		};
@@ -273,35 +344,66 @@ document.addEventListener('alpine:init', function () {
 	// Clipboard API가 막힌 브라우저에서는 조용히 버튼 문구만 유지한다(원문 확인 fallback은 이미 렌더됨).
 	Alpine.data('copyField', function () {
 		return {
+			resetTimer: null,
+			defaultLabel: '',
 			copy: function () {
 				var value = this.$el.dataset.copyValue || '';
 				if (!value || value === '-' || !navigator.clipboard) {
 					return;
 				}
+				if (!this.defaultLabel) {
+					this.defaultLabel = this.$el.textContent || '복사';
+				}
 				navigator.clipboard.writeText(value);
 				this.$el.textContent = '복사됨';
+				if (this.resetTimer !== null) {
+					clearTimeout(this.resetTimer);
+				}
+				var el = this.$el;
+				var fallbackLabel = this.defaultLabel;
+				var self = this;
+				this.resetTimer = setTimeout(function () {
+					el.textContent = fallbackLabel;
+					self.resetTimer = null;
+				}, 2000);
 			},
 		};
 	});
 
-	// 커맨드 팔레트(#1738): Cmd/Ctrl+K로 열고, 검색 입력을 htmx로 /admin/search에 debounce 조회한다.
+	// 커맨드 팔레트(#1738): Cmd/Ctrl+K·/로 열고, 검색 입력을 htmx로 /admin/search에 debounce 조회한다.
 	// Esc·백드롭으로 닫고, 열릴 때 입력에 포커스. 방향키로 결과 링크 사이를 이동한다.
 	// 진화형 향상 — JS가 없으면 topbar 검색 버튼이 /admin/search 전용 페이지로 이동한다(no-JS 대체).
 	Alpine.data('commandPalette', function () {
 		return {
 			open: false,
+			query: '',
 			returnFocus: null,
 			get ariaExpanded() {
 				return this.open ? 'true' : 'false';
 			},
+			get showEmptyHint() {
+				return this.query.trim() === '';
+			},
+			onInput: function (event) {
+				this.query = event && event.target ? event.target.value : '';
+				if (this.query.trim() === '') {
+					var results = this.$root.querySelector('#palette-results');
+					if (results) {
+						results.replaceChildren();
+					}
+				}
+			},
 			show: function () {
 				this.returnFocus = document.activeElement;
 				this.open = true;
+				adminSetInert(['.admin-main', '.admin-nav-scroll', '.admin-brand'], true);
 				var self = this;
 				this.$nextTick(function () {
 					var input = self.$refs.input;
 					if (input) {
+						self.query = input.value || '';
 						input.focus();
+						input.select();
 					}
 				});
 			},
@@ -310,6 +412,7 @@ document.addEventListener('alpine:init', function () {
 					return;
 				}
 				this.open = false;
+				adminSetInert(['.admin-main', '.admin-nav-scroll', '.admin-brand'], false);
 				adminReturnFocus(this, this.$refs.trigger);
 			},
 			trapFocusKey: function (event) {
@@ -359,6 +462,7 @@ document.addEventListener('alpine:init', function () {
 			open: function () {
 				this.returnFocus = document.activeElement;
 				this.visible = true;
+				adminSetInert(['.admin-shell'], true);
 				var self = this;
 				this.$nextTick(function () {
 					adminFocusFirst(self.$refs.panel || self.$el);
@@ -369,6 +473,7 @@ document.addEventListener('alpine:init', function () {
 					return;
 				}
 				this.visible = false;
+				adminSetInert(['.admin-shell'], false);
 				adminReturnFocus(this, null);
 			},
 			trapFocusKey: function (event) {

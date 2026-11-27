@@ -122,5 +122,15 @@
 	--admin-w-body: 400;
 	--admin-w-medium: 600;
 	--admin-w-strong: 600;
+	--admin-w-semibold: var(--admin-w-strong);
 	--admin-w-title: 600;
+
+	/* 보조 표면·경고 텍스트·레이아웃 레이어·모션 토큰 */
+	--admin-surface-2: var(--es-surface-subtle);
+	--admin-surface-hover: color-mix(in srgb, var(--es-surface-subtle) 85%, var(--admin-primary) 4%);
+	--admin-warn-ink: var(--es-status-warning-content);
+	--admin-topbar-height: 56px;
+	--admin-z-overlay: 40;
+	--admin-transition-fast: 140ms cubic-bezier(0.2, 0.8, 0.2, 1);
+	--admin-transition-base: 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }

@@ -22,30 +22,45 @@
 
 	<section class="admin-panel" aria-labelledby="ad-form-title">
 		<h2 id="ad-form-title">소재 등록·수정</h2>
-		<form method="post" th:action="@{/admin/ads}">
+		<form class="admin-form admin-form-narrow" method="post" th:action="@{/admin/ads}">
 			<input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
 			<input type="hidden" name="commandToken" th:value="${commandTokens.next()}">
-			<label for="creative-id">Creative ID</label>
-			<input id="creative-id" name="id" required maxlength="64" pattern="(?!\.{1,2}$)[A-Za-z0-9._\-]{1,64}">
-			<label for="placement-id">노출 위치</label>
-			<select id="placement-id" name="placementId" required>
-				<option value="route-result-bottom">경로 결과 하단</option>
-				<option value="station-detail-bottom">역 상세 하단</option>
-			</select>
-			<label for="advertiser-name">광고주</label>
-			<input id="advertiser-name" name="advertiserName" required maxlength="255">
-			<label for="image-url">이미지 URL</label>
-			<input id="image-url" name="imageUrl" type="url" required maxlength="1000">
-			<label for="landing-url">랜딩 URL</label>
-			<input id="landing-url" name="landingUrl" type="url" required maxlength="1000">
-			<label for="alt-text">대체텍스트</label>
-			<textarea id="alt-text" name="altText" required maxlength="500" rows="2"></textarea>
-			<label for="starts-at">시작 일시 (한국 시간)</label>
-			<input id="starts-at" name="startsAt" type="datetime-local" required>
-			<label for="ends-at">종료 일시 (한국 시간)</label>
-			<input id="ends-at" name="endsAt" type="datetime-local">
-			<label for="save-reason">변경 사유</label>
-			<input id="save-reason" name="reason" required maxlength="500">
+			<div class="admin-form-row-2">
+				<label for="creative-id">Creative ID
+					<input id="creative-id" name="id" required maxlength="64" pattern="(?!\.{1,2}$)[A-Za-z0-9._\-]{1,64}">
+				</label>
+				<label for="placement-id">노출 위치
+					<select id="placement-id" name="placementId" required>
+						<option value="route-result-bottom">경로 결과 하단</option>
+						<option value="station-detail-bottom">역 상세 하단</option>
+					</select>
+				</label>
+			</div>
+			<label for="advertiser-name">광고주
+				<input id="advertiser-name" name="advertiserName" required maxlength="255">
+			</label>
+			<div class="admin-form-row-2">
+				<label for="image-url">이미지 URL
+					<input id="image-url" name="imageUrl" type="url" required maxlength="1000">
+				</label>
+				<label for="landing-url">랜딩 URL
+					<input id="landing-url" name="landingUrl" type="url" required maxlength="1000">
+				</label>
+			</div>
+			<label for="alt-text">대체텍스트
+				<textarea id="alt-text" name="altText" required maxlength="500" rows="2"></textarea>
+			</label>
+			<div class="admin-form-row-2">
+				<label for="starts-at">시작 일시 (한국 시간)
+					<input id="starts-at" name="startsAt" type="datetime-local" required>
+				</label>
+				<label for="ends-at">종료 일시 (한국 시간)
+					<input id="ends-at" name="endsAt" type="datetime-local">
+				</label>
+			</div>
+			<label for="save-reason">변경 사유
+				<input id="save-reason" name="reason" required maxlength="500">
+			</label>
 			<button type="submit" class="primary">저장</button>
 		</form>
 	</section>
@@ -85,8 +100,8 @@
 				<td th:if="${row.endsAtKst != null}" th:text="${row.endsAtKst}">2026-07-12 00:00</td>
 				<td th:unless="${row.endsAtKst != null}" th:insert="~{admin/fragments/missing-value :: value(null, '없음')}">—</td>
 				<td>
-					<span th:text="${row.creative.enabled ? '활성' : '비활성'}">비활성</span>
-					<form method="post"
+					<span th:replace="~{admin/fragments/shell :: status(${row.creative.enabled ? '활성' : '비활성'}, ${row.creative.enabled ? 'good' : 'neutral'})}">비활성</span>
+					<form class="admin-inline-action-form" method="post"
 					      th:action="${row.creative.enabled} ? @{/admin/ads/{id}/disable(id=${row.creative.id})} : @{/admin/ads/{id}/enable(id=${row.creative.id})}">
 						<input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
 						<input type="hidden" name="commandToken" th:value="${commandTokens.next()}">

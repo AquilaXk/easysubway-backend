@@ -35,8 +35,8 @@
 	display: flex;
 	align-items: center;
 	gap: 12px;
-	height: 132px;
-	padding: 0 30px;
+	height: 78px;
+	padding: 0 24px;
 	border-bottom: 1px solid color-mix(in srgb, var(--admin-on-primary) 14%, transparent);
 }
 
@@ -56,13 +56,19 @@
 
 .admin-brand strong {
 	color: var(--admin-on-primary);
-	font-size: 18px;
+	font-size: 17px;
 	font-weight: var(--admin-w-title);
-	line-height: 1.25;
+	line-height: 1.2;
+	letter-spacing: -0.02em;
 }
 
 .admin-brand span {
-	display: none;
+	margin-top: 2px;
+	color: color-mix(in srgb, var(--admin-on-primary) 72%, transparent);
+	font-size: 11px;
+	font-weight: var(--admin-w-medium);
+	line-height: 1.2;
+	letter-spacing: 0.04em;
 }
 
 /* 퀵서치(#1981): 사이드바 최상단, 기존 커맨드 팔레트 트리거를 이 자리로 재배치했다. */
@@ -97,6 +103,10 @@
 	flex: 1;
 	min-height: 0;
 	overflow-y: auto;
+	overscroll-behavior: contain;
+	scrollbar-gutter: stable;
+	scrollbar-width: thin;
+	padding: 8px 0 24px;
 }
 
 /* 업무 영역(workspace) disclosure(#2277): 옛 그룹 라벨을 접기 버튼으로 대체한다. 시각 언어는 유지
@@ -112,11 +122,11 @@
 	display: flex;
 	align-items: center;
 	justify-content: flex-start;
-	gap: 16px;
+	gap: 12px;
 	width: 100%;
-	height: 62px;
+	height: 48px;
 	margin: 0;
-	padding: 0 27px 0 30px;
+	padding: 0 20px 0 24px;
 	border: 0;
 	border-radius: 0;
 	background: transparent;
@@ -127,10 +137,11 @@
 	text-transform: none;
 	text-align: left;
 	cursor: pointer;
+	transition: background-color var(--admin-transition-fast);
 }
 
 .admin-v3 .admin-nav-workspace-toggle:hover {
-	background: transparent;
+	background: color-mix(in srgb, var(--admin-on-primary) 8%, transparent);
 	color: var(--admin-on-primary);
 }
 
@@ -157,13 +168,25 @@
 	height: 20px;
 }
 
-/* 접힘/펼침 표시 caret: 순수 CSS 삼각형(무채색). 펼침=아래(기본), 접힘(aria-expanded=false)=왼쪽. */
+/* 접힘/펼침 표시 caret: 순수 CSS 꺾쇠(무채색). 펼침=아래(45deg), 접힘(aria-expanded=false)=오른쪽(-45deg). */
 .admin-nav-workspace-caret {
-	display: none;
+	display: inline-block;
+	margin-left: auto;
+	width: 6px;
+	height: 6px;
+	flex: none;
+	border-right: 1.5px solid color-mix(in srgb, var(--admin-on-primary) 62%, transparent);
+	border-bottom: 1.5px solid color-mix(in srgb, var(--admin-on-primary) 62%, transparent);
+	transform: rotate(45deg);
+	transition: transform var(--admin-transition-fast), opacity var(--admin-transition-fast);
+}
+
+.admin-nav-workspace.is-current .admin-nav-workspace-caret {
+	opacity: 0.45;
 }
 
 .admin-nav-workspace-toggle[aria-expanded="false"] .admin-nav-workspace-caret {
-	transform: rotate(-90deg);
+	transform: rotate(-45deg);
 }
 
 .admin-nav-workspace-programs {
@@ -181,9 +204,9 @@
 }
 
 .admin-nav-workspace.is-persistent .admin-nav-item {
-	min-height: 62px;
-	gap: 16px;
-	padding: 0 30px;
+	min-height: 48px;
+	gap: 12px;
+	padding: 0 24px;
 	border-left: 0;
 }
 
@@ -198,8 +221,8 @@
 .admin-nav-item {
 	display: flex;
 	align-items: center;
-	min-height: 42px;
-	padding: 0 24px 0 68px;
+	min-height: 40px;
+	padding: 0 20px 0 58px;
 	border-radius: 0;
 	border-left: 2px solid transparent;
 	color: var(--admin-on-primary);
@@ -207,6 +230,7 @@
 	font-weight: var(--admin-w-medium);
 	text-decoration: none;
 	white-space: nowrap;
+	transition: background-color var(--admin-transition-fast), border-left-color var(--admin-transition-fast), color var(--admin-transition-fast);
 }
 
 .admin-nav-item:hover {
@@ -298,6 +322,11 @@
 	border-radius: var(--admin-radius-control);
 	background: var(--admin-surface);
 	color: var(--admin-ink-3);
+	transition: border-color var(--admin-transition-fast), background-color var(--admin-transition-fast);
+}
+
+.admin-topbar-search:hover {
+	border-color: var(--admin-border-strong);
 }
 
 .admin-topbar-search svg {
@@ -374,9 +403,16 @@
 	font-size: 11px;
 	font-weight: var(--admin-w-strong);
 	color: var(--admin-ink-3);
-	background: var(--admin-bg);
+	background: var(--admin-surface-2);
 	line-height: 1.4;
 	margin-left: auto;
+	cursor: pointer;
+	transition: border-color var(--admin-transition-fast), color var(--admin-transition-fast);
+}
+
+.admin-search-kbd:hover {
+	border-color: var(--admin-primary);
+	color: var(--admin-primary);
 }
 
 .admin-topbar-brand {
@@ -569,7 +605,7 @@
 
 .admin-actions .admin-btn.outline:hover,
 .admin-actions a.admin-btn.outline:hover {
-	background: var(--admin-bg);
+	background: var(--admin-surface);
 	color: var(--admin-ink);
 }
 
@@ -764,6 +800,7 @@
 		max-height: 100vh;
 		max-height: 100dvh;
 		overflow: hidden;
+		overscroll-behavior: contain;
 		transform: translateX(-100%);
 		transition: transform 0.2s ease;
 		z-index: 90;

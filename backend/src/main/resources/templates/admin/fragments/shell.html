@@ -21,6 +21,7 @@
 	<div class="command-palette" x-data="commandPalette"
 	     x-on:keydown.cmd.k.window.prevent="show"
 	     x-on:keydown.ctrl.k.window.prevent="show"
+	     x-on:admin-command-palette-open.window="show"
 	     x-on:keydown.escape.window="hide">
 		<a class="admin-sidebar-quicksearch command-palette-trigger" th:href="@{/admin/search}"
 		   x-ref="trigger" x-on:click.prevent="show"
@@ -37,14 +38,25 @@
 				<form role="search" method="get" th:action="@{/admin/search}"
 				      hx-target="#palette-results" hx-swap="innerHTML"
 				      th:attr="hx-get=@{/admin/search}" hx-trigger="keyup changed delay:300ms">
-					<input type="search" name="q" x-ref="input" placeholder="메뉴·역 검색"
+					<span class="command-palette-icon" aria-hidden="true"><svg th:replace="~{admin/fragments/icon :: icon('search')}"></svg></span>
+					<input type="search" name="q" x-ref="input" placeholder="메뉴·역·제보 검색"
 					       aria-label="검색어" autocomplete="off"
+					       x-on:input="onInput"
 					       x-on:keydown.arrow-down.prevent="focusResults">
 					<button type="submit" class="outline">검색</button>
 				</form>
+				<p class="command-palette-hint" x-show="showEmptyHint">메뉴 이름, 역명, 노선, 제보 ID를 입력해 빠르게 이동하세요.</p>
 				<div id="palette-results" class="command-palette-results"
 				     x-on:keydown.arrow-down.prevent="moveDown"
 				     x-on:keydown.arrow-up.prevent="moveUp"></div>
+				<div class="command-palette-footer" aria-hidden="true">
+					<div class="command-palette-shortcuts">
+						<span><kbd>↑</kbd><kbd>↓</kbd> 이동</span>
+						<span><kbd>Enter</kbd> 열기</span>
+						<span><kbd>Esc</kbd> 닫기</span>
+					</div>
+					<span>빠른 이동 <kbd>/</kbd></span>
+				</div>
 			</div>
 		</div>
 	</div>
@@ -222,7 +234,9 @@
 	<!-- 토스트(#1737, #2416): htmx HX-Trigger·responseError가 공유한다. topbar에 두어 전 화면에서 사용. -->
 	<div class="toast-region" aria-live="polite" aria-atomic="true"
 	     x-data="toastHub" x-on:admin-toast.window="show">
-		<output class="toast-item" x-cloak x-show="visible" x-bind:class="toneClass">
+		<output class="toast-item" x-cloak x-show="visible" x-bind:class="toneClass"
+		        x-on:mouseenter="pauseTimer" x-on:mouseleave="resumeTimer"
+		        x-on:focusin="pauseTimer" x-on:focusout="resumeTimer">
 			<span x-text="message">알림</span>
 			<button type="button" class="toast-dismiss" x-on:click="hide" aria-label="알림 닫기"><span aria-hidden="true">✕</span></button>
 		</output>
@@ -255,7 +269,9 @@
 -->
 <div th:fragment="toastRegion" class="toast-region" aria-live="polite" aria-atomic="true"
      x-data="toastHub" x-on:admin-toast.window="show">
-	<output class="toast-item" x-cloak x-show="visible" x-bind:class="toneClass">
+	<output class="toast-item" x-cloak x-show="visible" x-bind:class="toneClass"
+	        x-on:mouseenter="pauseTimer" x-on:mouseleave="resumeTimer"
+	        x-on:focusin="pauseTimer" x-on:focusout="resumeTimer">
 		<span x-text="message">알림</span>
 		<button type="button" class="toast-dismiss" x-on:click="hide" aria-label="알림 닫기"><span aria-hidden="true">✕</span></button>
 	</output>

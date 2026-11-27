@@ -510,10 +510,11 @@
 	border-left: 2px solid transparent;
 	text-decoration: none;
 	color: var(--admin-ink);
+	transition: background-color var(--admin-transition-fast);
 }
 
 .dashboard-urgent-item:hover {
-	background: var(--admin-bg);
+	background: var(--admin-surface-2);
 }
 
 .dashboard-urgent-item.tone-warning {
@@ -551,19 +552,19 @@
 	align-items: center;
 	justify-content: space-between;
 	gap: 12px;
-	padding: 10px 14px;
+	padding: 12px 14px;
 	text-decoration: none;
 	color: var(--admin-ink);
 	border-radius: var(--admin-radius-control);
-	background: transparent;
-	border: 1px solid transparent;
+	background: var(--admin-surface-2);
+	border: 1px solid var(--admin-border);
 	box-shadow: none;
-	transition: background-color 0.15s ease, border-color 0.15s ease;
+	transition: background-color var(--admin-transition-fast), border-color var(--admin-transition-fast);
 }
 
 .dashboard-triage-list a:hover {
-	background: var(--admin-bg);
-	border-color: transparent;
+	background: var(--admin-surface);
+	border-color: var(--admin-primary);
 }
 
 .dashboard-triage-list a:hover .dashboard-triage-label {
@@ -1572,4 +1573,45 @@
 	.admin-v3.has-js .admin-toolbar-sheet.is-open {
 		display: flex;
 	}
+}
+
+.dashboard-operations-details-body {
+	display: grid;
+	gap: 20px;
+}
+
+.batch-history-details {
+	margin-top: 12px;
+}
+
+.batch-history-details > summary {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	min-height: 30px;
+	padding: 0 10px;
+	border: 1px solid var(--admin-border);
+	border-radius: var(--admin-radius-control);
+	background: var(--admin-surface-2);
+	color: var(--admin-ink-2);
+	font-size: var(--admin-fs-meta);
+	font-weight: var(--admin-w-medium);
+	cursor: pointer;
+	list-style: none;
+	transition: border-color var(--admin-transition-fast), color var(--admin-transition-fast);
+}
+
+.batch-history-details > summary::-webkit-details-marker {
+	display: none;
+}
+
+.batch-history-details > summary:hover {
+	border-color: var(--admin-border-strong);
+	color: var(--admin-ink);
+}
+
+.batch-history-details[open] > summary {
+	margin-bottom: 10px;
+	border-color: var(--admin-primary);
+	color: var(--admin-primary);
 }

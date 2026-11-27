@@ -1072,43 +1072,6 @@
 	white-space: nowrap;
 }
 
-/* 신고 사진 썸네일(#1740): 목록에서 첨부 미리보기, 클릭 시 원본으로 이동 */
-.admin-v3 .report-thumb {
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	width: 36px;
-	height: 36px;
-	border-radius: 6px;
-	border: 1px solid var(--admin-border);
-	background: var(--admin-header-bg);
-	overflow: hidden;
-	line-height: 0;
-	text-decoration: none;
-	position: relative;
-}
-
-.admin-v3 .report-thumb::before {
-	content: "📷";
-	position: absolute;
-	font-size: 14px;
-	opacity: 0.6;
-	pointer-events: none;
-}
-
-.admin-v3 .report-thumb img {
-	width: 100%;
-	height: 100%;
-	object-fit: cover;
-	position: relative;
-	z-index: 1;
-	transition: transform 0.15s ease;
-}
-
-.admin-v3 .report-thumb:hover img {
-	transform: scale(1.1);
-}
-
 /* 신고 대기열 모던 B2B SaaS 테이블 래퍼 및 반응형 7열 시스템 */
 .admin-v3 .report-table {
 	background: var(--admin-surface);
@@ -1290,18 +1253,20 @@
 	line-height: 1;
 }
 
+/* 신고 사진 썸네일: 목록에서 첨부 미리보기, 클릭 시 원본으로 이동 */
 .admin-v3 .report-thumb {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	width: 22px;
-	height: 22px;
+	width: 28px;
+	height: 28px;
 	border-radius: var(--admin-radius-badge);
 	overflow: hidden;
 	border: 1px solid var(--admin-border);
 	background: var(--admin-surface-2);
 	line-height: 0;
-	transition: transform 0.15s ease, border-color 0.15s ease;
+	text-decoration: none;
+	transition: transform var(--admin-transition-fast), border-color var(--admin-transition-fast);
 }
 
 .admin-v3 .report-thumb img {
@@ -1312,7 +1277,7 @@
 }
 
 .admin-v3 .report-thumb:hover {
-	transform: scale(1.1);
+	transform: scale(1.08);
 	border-color: var(--admin-primary);
 }
 
@@ -1696,12 +1661,15 @@
 	align-items: flex-start;
 	justify-content: space-between;
 	gap: 12px;
-	padding: 10px 12px;
+	padding: 12px 14px;
 	border: 1px solid var(--admin-border);
 	border-left: 3px solid var(--admin-border-strong);
 	border-radius: var(--admin-radius-card);
 	background: var(--admin-surface);
-	box-shadow: none;
+	color: var(--admin-ink);
+	font-size: var(--admin-fs-control);
+	font-weight: var(--admin-w-medium);
+	box-shadow: var(--admin-shadow-card);
 }
 
 .toast-region .toast-item.is-good {
@@ -1736,10 +1704,12 @@
 	height: 100%;
 	width: min(560px, 92vw);
 	overflow-y: auto;
+	overscroll-behavior: contain;
+	scrollbar-gutter: stable;
 	background: var(--admin-surface);
 	border-left: 1px solid var(--admin-border);
-	box-shadow: none;
-	padding: 16px 20px;
+	box-shadow: var(--admin-shadow-card);
+	padding: 20px 24px 28px;
 }
 
 .admin-drawer-close {
@@ -2837,26 +2807,116 @@ label.admin-radio input[type="radio"] {
 
 .command-palette-panel {
 	position: relative;
-	width: min(560px, 92vw);
+	width: min(600px, 92vw);
 	background: var(--admin-surface);
-	border: 1px solid var(--admin-border);
+	border: 1px solid var(--admin-border-strong);
 	border-radius: var(--admin-radius-card);
-	box-shadow: none;
-	padding: 12px;
+	box-shadow: var(--admin-shadow-card);
+	overflow: hidden;
+	padding: 0;
 }
 
 .command-palette-panel form {
 	display: flex;
-	gap: 8px;
+	align-items: center;
+	gap: 10px;
+	padding: 12px 14px;
+	border-bottom: 1px solid var(--admin-border);
+	background: var(--admin-surface);
+}
+
+.command-palette-panel form:focus-within {
+	outline: 3px solid var(--admin-focus);
+	outline-offset: -3px;
+}
+
+.command-palette-panel .command-palette-icon {
+	display: inline-flex;
+	align-items: center;
+	color: var(--admin-ink-3);
+	flex: none;
+}
+
+.command-palette-panel .command-palette-icon svg {
+	width: 18px;
+	height: 18px;
 }
 
 .command-palette-panel input[type="search"] {
 	flex: 1;
 	min-width: 0;
+	min-height: 36px;
+	border: 0;
+	padding: 0 4px;
+	background: transparent;
+}
+
+.command-palette-panel input[type="search"]:focus-visible {
+	outline: 0;
+}
+
+.command-palette-results .search-hits a {
+	border-left: 2px solid transparent;
+	transition: background-color var(--admin-transition-fast), border-left-color var(--admin-transition-fast);
+}
+
+.command-palette-results .search-hits a:hover,
+.command-palette-results .search-hits a:focus-visible {
+	background: var(--admin-surface-2);
+	border-left-color: var(--admin-primary);
 }
 
 .command-palette-results {
-	margin-top: 8px;
+	margin-top: 0;
+	padding: 8px 14px 12px;
+	max-height: min(56vh, 420px);
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	scrollbar-gutter: stable;
+}
+
+.command-palette-hint {
+	margin: 12px 0;
+	color: var(--admin-ink-3);
+	font-size: var(--admin-fs-control);
+	text-align: center;
+	padding: 16px 8px;
+}
+
+.command-palette-footer {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px 14px;
+	padding: 8px 14px;
+	border-top: 1px solid var(--admin-border);
+	background: var(--admin-surface-2);
+	color: var(--admin-ink-3);
+	font-size: var(--admin-fs-meta);
+}
+
+.command-palette-shortcuts {
+	display: inline-flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 12px;
+}
+
+.command-palette-shortcuts span {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+}
+
+.command-palette-footer kbd {
+	padding: 1px 6px;
+	border: 1px solid var(--admin-border-strong);
+	border-radius: var(--admin-radius-badge);
+	background: var(--admin-surface);
+	color: var(--admin-ink-2);
+	font-size: 11px;
+	font-weight: var(--admin-w-strong);
 }
 
 /* 알림 센터(#1738): topbar 벨 + 배지 + 드롭다운 요약 패널. 열림 상태는 is-open 클래스가 표시한다. */
@@ -3130,4 +3190,379 @@ label.admin-radio input[type="radio"] {
 
 .admin-sidebar-backdrop {
 	display: none;
+}
+
+/* =========================================================================
+   운영 콘솔 미스타일 컴포넌트·인터랙션 보강
+   ========================================================================= */
+
+/* 데이터팩 파이프라인 스텝퍼 */
+.datapack-pipeline {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+	gap: 12px;
+	list-style: none;
+	counter-reset: pipeline-step;
+	margin: 14px 0 0;
+	padding: 0;
+}
+
+.datapack-pipeline-node {
+	counter-increment: pipeline-step;
+	min-width: 0;
+}
+
+.datapack-pipeline-node a {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	height: 100%;
+	padding: 14px 16px;
+	border: 1px solid var(--admin-border);
+	border-radius: var(--admin-radius-card);
+	background: var(--admin-surface);
+	color: var(--admin-ink);
+	text-decoration: none;
+	transition: border-color var(--admin-transition-fast), background-color var(--admin-transition-fast);
+}
+
+.datapack-pipeline-node a:hover {
+	border-color: var(--admin-primary);
+	background: var(--admin-surface-2);
+}
+
+.datapack-pipeline-label {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	font-size: var(--admin-fs-control);
+	font-weight: var(--admin-w-strong);
+	color: var(--admin-ink);
+}
+
+.datapack-pipeline-label::before {
+	content: counter(pipeline-step);
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 22px;
+	height: 22px;
+	flex: none;
+	border-radius: 999px;
+	background: var(--admin-surface-2);
+	border: 1px solid var(--admin-border-strong);
+	color: var(--admin-ink-2);
+	font-size: 11px;
+	font-weight: var(--admin-w-strong);
+	font-variant-numeric: tabular-nums;
+}
+
+.datapack-pipeline-node.is-blocked a {
+	border-color: color-mix(in srgb, var(--admin-danger) 42%, var(--admin-border));
+	background: color-mix(in srgb, var(--admin-danger-soft) 45%, var(--admin-surface));
+}
+
+.datapack-pipeline-node.is-blocked .datapack-pipeline-label::before {
+	background: var(--admin-danger);
+	border-color: var(--admin-danger);
+	color: var(--admin-on-primary);
+}
+
+/* CSV/JSON 내보내기 링크 바 */
+.admin-export {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	margin: 12px 0;
+}
+
+.admin-export-link {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	min-height: 32px;
+	padding: 0 12px;
+	border: 1px solid var(--admin-border);
+	border-radius: var(--admin-radius-control);
+	background: var(--admin-surface);
+	color: var(--admin-ink-2);
+	font-size: 13px;
+	font-weight: var(--admin-w-medium);
+	text-decoration: none;
+	transition: border-color var(--admin-transition-fast), background-color var(--admin-transition-fast), color var(--admin-transition-fast);
+}
+
+.admin-export-link:hover {
+	border-color: var(--admin-border-strong);
+	background: var(--admin-surface-2);
+	color: var(--admin-ink);
+}
+
+/* 2단계 인라인 확인 및 배치·수집·승격·재발송 disclosure */
+.admin-v3 .admin-run-confirm,
+.admin-v3 .admin-retry-confirm,
+.admin-v3 .admin-promote-confirm,
+.admin-v3 .resend-confirm {
+	display: inline-block;
+	margin-block: 2px;
+	max-width: 100%;
+}
+
+.admin-v3 .admin-run-confirm > summary,
+.admin-v3 .admin-retry-confirm > summary,
+.admin-v3 .admin-promote-confirm > summary,
+.admin-v3 .resend-confirm > summary,
+.admin-v3 .admin-step-accordion > summary,
+.admin-v3 .admin-incident-detail > summary {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	min-height: 32px;
+	padding: 0 10px;
+	border: 1px solid var(--admin-border);
+	border-radius: var(--admin-radius-control);
+	background: var(--admin-surface);
+	color: var(--admin-ink);
+	font-size: 13px;
+	font-weight: var(--admin-w-medium);
+	cursor: pointer;
+	list-style: none;
+	transition: border-color var(--admin-transition-fast), background-color var(--admin-transition-fast);
+}
+
+.admin-v3 .admin-action-confirm > summary {
+	display: inline-flex;
+	align-items: center;
+	min-height: 32px;
+	padding: 0 10px;
+	border: 1px solid color-mix(in srgb, var(--admin-danger) 35%, var(--admin-border));
+	border-radius: var(--admin-radius-control);
+	background: var(--admin-surface);
+	font-size: 13px;
+	font-weight: var(--admin-w-medium);
+}
+
+.admin-v3 .admin-run-confirm > summary::-webkit-details-marker,
+.admin-v3 .admin-retry-confirm > summary::-webkit-details-marker,
+.admin-v3 .admin-promote-confirm > summary::-webkit-details-marker,
+.admin-v3 .resend-confirm > summary::-webkit-details-marker,
+.admin-v3 .admin-step-accordion > summary::-webkit-details-marker,
+.admin-v3 .admin-incident-detail > summary::-webkit-details-marker {
+	display: none;
+}
+
+.admin-v3 .admin-run-confirm > summary:hover,
+.admin-v3 .admin-retry-confirm > summary:hover,
+.admin-v3 .admin-promote-confirm > summary:hover,
+.admin-v3 .resend-confirm > summary:hover,
+.admin-v3 .admin-step-accordion > summary:hover,
+.admin-v3 .admin-incident-detail > summary:hover {
+	border-color: var(--admin-border-strong);
+	background: var(--admin-surface-2);
+}
+
+.admin-v3 details[open].admin-run-confirm,
+.admin-v3 details[open].admin-retry-confirm,
+.admin-v3 details[open].admin-promote-confirm,
+.admin-v3 details[open].resend-confirm,
+.admin-v3 details[open].admin-action-confirm,
+.admin-v3 details[open].admin-step-accordion,
+.admin-v3 details[open].admin-incident-detail {
+	display: block;
+	margin-top: 6px;
+	padding: 12px;
+	border: 1px solid var(--admin-border);
+	border-radius: var(--admin-radius-card);
+	background: var(--admin-surface-2);
+}
+
+.admin-v3 details[open].admin-run-confirm > .meta,
+.admin-v3 details[open].admin-retry-confirm > .meta,
+.admin-v3 details[open].admin-promote-confirm > .meta,
+.admin-v3 details[open].resend-confirm > .meta {
+	margin: 8px 0;
+	line-height: 1.45;
+}
+
+.admin-v3 details[open].admin-promote-confirm form,
+.admin-v3 details[open].resend-confirm form {
+	display: grid;
+	gap: 8px;
+}
+
+/* 인시던트 타임라인 및 전이 액션 */
+.admin-v3 .admin-incident-target {
+	margin: 10px 0 8px;
+	font-size: 13px;
+	color: var(--admin-ink-2);
+}
+
+.admin-v3 .admin-timeline {
+	position: relative;
+	list-style: none;
+	margin: 10px 0 0 6px;
+	padding: 0 0 0 16px;
+	border-left: 2px solid var(--admin-border);
+	display: grid;
+	gap: 10px;
+}
+
+.admin-v3 .admin-timeline li {
+	position: relative;
+	display: grid;
+	gap: 2px;
+}
+
+.admin-v3 .admin-timeline li::before {
+	content: "";
+	position: absolute;
+	left: -21px;
+	top: 6px;
+	width: 8px;
+	height: 8px;
+	border-radius: 999px;
+	background: var(--admin-primary);
+	border: 2px solid var(--admin-surface-2);
+}
+
+.admin-v3 .admin-timeline-status {
+	font-size: 13px;
+	font-weight: var(--admin-w-strong);
+	color: var(--admin-ink);
+}
+
+.admin-v3 .admin-timeline-meta {
+	font-size: var(--admin-fs-meta);
+	color: var(--admin-ink-3);
+	font-variant-numeric: tabular-nums;
+}
+
+.admin-v3 .admin-timeline-note,
+.admin-v3 .admin-incident-resolution {
+	font-size: 13px;
+	color: var(--admin-ink-2);
+	padding: 6px 8px;
+	border-radius: var(--admin-radius-badge);
+	background: var(--admin-surface);
+	border: 1px solid var(--admin-border);
+}
+
+.admin-v3 .admin-incident-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin-top: 12px;
+	padding-top: 10px;
+	border-top: 1px solid var(--admin-border);
+}
+
+/* 수집·배치 Step 목록 */
+.admin-v3 .admin-step-list {
+	list-style: none;
+	margin: 10px 0 0;
+	padding: 0;
+	display: grid;
+	gap: 6px;
+}
+
+.admin-v3 .admin-step-list li {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px 10px;
+	padding: 6px 8px;
+	border: 1px solid var(--admin-border);
+	border-radius: var(--admin-radius-control);
+	background: var(--admin-surface);
+	font-size: 13px;
+	font-variant-numeric: tabular-nums;
+}
+
+.admin-v3 .admin-step-list li.admin-step-failed {
+	border-color: color-mix(in srgb, var(--admin-danger) 40%, var(--admin-border));
+	background: var(--admin-danger-soft);
+}
+
+.admin-v3 .admin-step-failure {
+	flex-basis: 100%;
+	color: var(--admin-danger);
+	font-size: var(--admin-fs-meta);
+}
+
+.admin-v3 .admin-table-scroll td ul {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: grid;
+	gap: 4px;
+	font-size: 13px;
+}
+
+/* 상세·후보 메타 <dl> 2단 그리드 */
+.admin-v3 dl.admin-meta-list,
+.admin-v3 dl.detail-list {
+	display: grid;
+	grid-template-columns: minmax(110px, 160px) minmax(0, 1fr);
+	gap: 10px 16px;
+	margin: 12px 0 0;
+	padding: 0;
+}
+
+.admin-v3 dl.admin-meta-list dt,
+.admin-v3 dl.detail-list dt {
+	color: var(--admin-ink-3);
+	font-size: 13px;
+	font-weight: var(--admin-w-medium);
+	padding-top: 2px;
+}
+
+.admin-v3 dl.admin-meta-list dd,
+.admin-v3 dl.detail-list dd {
+	margin: 0;
+	color: var(--admin-ink);
+	font-size: var(--admin-fs-control);
+	font-variant-numeric: tabular-nums;
+	overflow-wrap: anywhere;
+	padding-bottom: 8px;
+	border-bottom: 1px solid var(--admin-border);
+}
+
+@media (max-width: 640px) {
+	.admin-v3 dl.admin-meta-list,
+	.admin-v3 dl.detail-list {
+		grid-template-columns: 1fr;
+		gap: 4px;
+	}
+}
+
+/* 라디오 칩 그룹·인라인 테이블 액션·로그인 푸터 */
+.admin-v3 .admin-radio-group {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+	margin: 4px 0 0;
+}
+
+.admin-v3 .admin-inline-action-form {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+	margin-top: 6px;
+}
+
+.admin-v3 .admin-inline-action-form input {
+	max-width: 180px;
+	min-height: 32px;
+	padding: 4px 8px;
+	font-size: 13px;
+}
+
+.login-footer {
+	margin-top: 20px;
+	padding-top: 14px;
+	border-top: 1px solid var(--admin-border);
+	display: flex;
+	justify-content: center;
 }

@@ -951,6 +951,57 @@ class AdminDesignGuardTest {
 			.contains("--admin-w-title: 600;");
 	}
 
+	@Test
+	@DisplayName("CSS가 참조하는 모든 --admin-* 및 --es-* 토큰은 admin-tokens.css에 선언되어야 한다")
+	void allReferencedDesignTokensAreDeclaredInAdminTokens() throws IOException {
+		Set<String> declared = cssCustomProperties(read(CSS_TOKENS)).keySet();
+		Pattern tokenRef = Pattern.compile("var\\(\\s*(--(?:admin|es)-[a-z0-9-]+)\\s*\\)");
+		List<String> missing = new ArrayList<>();
+		for (String path : CSS_FILES) {
+			Matcher matcher = tokenRef.matcher(read(path));
+			while (matcher.find()) {
+				String token = matcher.group(1);
+				if (!declared.contains(token)) {
+					missing.add(path + ": " + token);
+				}
+			}
+		}
+		assertThat(missing).as("선언되지 않은 디자인 토큰 참조: %s", missing).isEmpty();
+	}
+
+	@Test
+	@DisplayName("운영 컴포넌트·폼·커맨드 팔레트 스타일 계약과 중복 썸네일 제거를 유지한다")
+	void operationalComponentsFormsAndCommandPaletteContractsStayStyled() throws IOException {
+		String components = read(CSS_COMPONENTS);
+		String data = read(CSS_DATA);
+		assertThat(count(Pattern.compile("\\.admin-v3 \\.report-thumb\\s*\\{"), components))
+			.as(".report-thumb 기본 규칙은 중복 없이 단일 정의한다")
+			.isEqualTo(1);
+		assertThat(components)
+			.contains(".datapack-pipeline {")
+			.contains(".admin-export-link {")
+			.contains(".admin-v3 .admin-timeline {")
+			.contains(".admin-v3 .admin-step-accordion > summary")
+			.contains(".admin-v3 dl.admin-meta-list,")
+			.contains(".command-palette-footer {");
+		assertThat(data)
+			.contains(".dashboard-operations-details-body {")
+			.contains(".batch-history-details > summary {");
+
+		assertThat(read("backend/src/main/resources/templates/admin/notices/list.html"))
+			.contains("class=\"admin-form");
+		assertThat(read("backend/src/main/resources/templates/admin/ads/list.html"))
+			.contains("class=\"admin-form");
+		assertThat(read("backend/src/main/resources/templates/admin/reports/elevator-status.html"))
+			.contains("class=\"admin-form");
+		assertThat(read("backend/src/main/resources/templates/admin/field/list.html"))
+			.contains("<section class=\"admin-panel\">");
+		assertThat(read("backend/src/main/resources/templates/admin/login.html"))
+			.contains("class=\"login-security-notice\"");
+		assertThat(read("backend/src/main/resources/templates/admin/fragments/shell.html"))
+			.contains("class=\"command-palette-footer\"");
+	}
+
 	private static int count(Pattern pattern, String source) {
 		int count = 0;
 		Matcher matcher = pattern.matcher(source);

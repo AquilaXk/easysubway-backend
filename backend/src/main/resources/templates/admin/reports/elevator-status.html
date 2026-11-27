@@ -32,7 +32,7 @@
 	<section class="admin-panel">
 		<h2>확인 결과 기록</h2>
 		<p class="meta">확인한 상태는 공식 원천이 같은 값을 계속 보내는 동안 유지되고, 공식 원천 값이 바뀌면 그 값으로 바뀝니다.</p>
-		<form th:action="@{/admin/reports/elevator-status/page/verify}" method="post" th:if="${catalogAvailable}">
+		<form class="admin-form admin-form-narrow" th:action="@{/admin/reports/elevator-status/page/verify}" method="post" th:if="${catalogAvailable}">
 			<input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
 			<input type="hidden" name="commandToken" th:value="${commandTokens.next()}">
 			<label>
@@ -47,12 +47,14 @@
 			</label>
 			<fieldset>
 				<legend>확인한 상태</legend>
-				<label th:each="option : ${stateOptions}">
-					<input type="radio" name="state" required
-					       th:value="${option.value}"
-					       th:checked="${option.value == verificationForm.state}">
-					<span th:text="${option.label}">가동</span>
-				</label>
+				<div class="admin-radio-group">
+					<label class="admin-radio" th:each="option : ${stateOptions}">
+						<input type="radio" name="state" required
+						       th:value="${option.value}"
+						       th:checked="${option.value == verificationForm.state}">
+						<span th:text="${option.label}">가동</span>
+					</label>
+				</div>
 			</fieldset>
 			<button class="primary" type="submit">확인 상태 기록</button>
 		</form>

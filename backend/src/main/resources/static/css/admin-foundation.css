@@ -49,3 +49,25 @@ body.admin-v3 {
 .skip-link:focus-visible {
 	transform: translateY(0);
 }
+
+.admin-v3 ::selection {
+	background: var(--admin-accent-soft);
+	color: var(--admin-ink);
+}
+
+.admin-v3 code,
+.admin-v3 kbd,
+.admin-v3 time {
+	font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.admin-v3 *,
+	.admin-v3 *::before,
+	.admin-v3 *::after {
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 0.01ms !important;
+		scroll-behavior: auto !important;
+	}
+}
