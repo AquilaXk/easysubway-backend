@@ -130,8 +130,8 @@
 				<td th:text="${run.sourceLabel}">도시철도 마스터 수집</td>
 				<td><span th:replace="~{admin/fragments/shell :: statusAuto(${run.statusLabel})}">실패</span></td>
 				<td th:text="${run.requestedBy}">admin</td>
-				<td th:text="${run.startedAt}">2026-06-27T00:00</td>
-				<td th:insert="~{admin/fragments/missing-value :: value(${run.completedAtLabel()}, '없음')}">—</td>
+				<td th:text="${run.startedAt != null ? #temporals.format(run.startedAt, 'yyyy-MM-dd HH:mm') : '없음'}">2026-06-27 00:00</td>
+				<td th:insert="~{admin/fragments/missing-value :: value(${run.completedAt != null ? #temporals.format(run.completedAt, 'yyyy-MM-dd HH:mm') : null}, '없음')}">—</td>
 				<td>
 					<ul>
 						<li th:each="step : ${run.steps}">

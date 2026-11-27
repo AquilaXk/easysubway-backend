@@ -35,8 +35,12 @@
 		</form>
 	</section>
 
-	<section class="admin-panel">
-		<h2>코드 목록</h2>
+	<div class="admin-ops-split">
+		<div class="admin-ops-split-main">
+			<section class="admin-panel">
+				<div class="admin-subhead">
+					<h2>코드 목록 <span class="admin-count-pill" th:text="${codes.size()}">0</span></h2>
+				</div>
 		<div class="admin-table-scroll" tabindex="0" role="group"
 		     aria-label="가로로 스크롤 가능한 데이터 표">
 		<table>
@@ -79,7 +83,8 @@
 		</div>
 		<div th:replace="~{admin/fragments/pagination :: pager('공통코드 목록 페이지', ${page}, ${paginationLinks})}"></div>
 	</section>
-
+		</div>
+		<aside class="admin-ops-split-side" aria-label="공통코드 등록·수정">
 	<section class="admin-panel">
 		<h2>코드 추가·수정</h2>
 		<form class="admin-form admin-form-narrow" method="post" th:action="@{/admin/codes}">
@@ -98,6 +103,8 @@
 			<button type="submit" class="primary">저장</button>
 		</form>
 	</section>
+		</aside>
+	</div>
 </main>
 </div>
 <th:block th:replace="~{admin/fragments/shell :: scripts}"></th:block>

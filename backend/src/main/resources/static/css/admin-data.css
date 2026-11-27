@@ -352,13 +352,45 @@
 .dashboard-week-day::before {
 	content: "";
 	display: block;
-	width: 10px;
-	height: 40px;
+	width: 12px;
+	height: 24px;
+	margin-top: auto;
 	border-radius: var(--admin-radius-badge);
 	background: var(--admin-border-strong);
-	opacity: 0.45;
+	opacity: 0.55;
 	transition: height 0.2s ease, background-color 0.15s ease, opacity 0.15s ease;
 	order: 2;
+}
+
+.dashboard-week-day[data-bar-level="none"]::before {
+	height: 4px;
+	opacity: 0.24;
+}
+
+.dashboard-week-day[data-bar-level="zero"]::before {
+	height: 6px;
+	opacity: 0.42;
+}
+
+.dashboard-week-day[data-bar-level="low"]::before {
+	height: 14px;
+	opacity: 0.58;
+}
+
+.dashboard-week-day[data-bar-level="mid"]::before {
+	height: 24px;
+	opacity: 0.74;
+}
+
+.dashboard-week-day[data-bar-level="high"]::before {
+	height: 34px;
+	opacity: 0.88;
+}
+
+.dashboard-week-day[data-bar-level="peak"]::before {
+	height: 44px;
+	background: var(--admin-accent);
+	opacity: 0.92;
 }
 
 .dashboard-week-day:hover {
@@ -395,9 +427,12 @@
 }
 
 .dashboard-week-day.is-today::before {
-	height: 48px;
 	background: var(--admin-primary);
 	opacity: 1;
+}
+
+.dashboard-week-day.is-today[data-bar-level="none"]::before {
+	opacity: 0.35;
 }
 
 .dashboard-week-day.is-today span {

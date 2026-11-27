@@ -294,6 +294,13 @@ class AdminOverviewPageController {
 		}
 		LocalDate today = LocalDate.parse(chart.labels().getLast());
 		LocalDate monday = today.with(TemporalAdjusters.previousOrSame(java.time.DayOfWeek.MONDAY));
+		double weekMax = 0.0;
+		for (int index = 0; index < 7; index++) {
+			Double value = valuesByDate.get(monday.plusDays(index));
+			if (value != null && Double.isFinite(value) && value > weekMax) {
+				weekMax = value;
+			}
+		}
 		List<WeeklyReportDay> days = new ArrayList<>(7);
 		int presentDays = 0;
 		for (int index = 0; index < 7; index++) {
@@ -308,9 +315,30 @@ class AdminOverviewPageController {
 				formatMetricCount(value),
 				date.equals(today),
 				date.getDayOfWeek() == java.time.DayOfWeek.SATURDAY
-					|| date.getDayOfWeek() == java.time.DayOfWeek.SUNDAY));
+					|| date.getDayOfWeek() == java.time.DayOfWeek.SUNDAY,
+				weeklyBarLevel(value, weekMax)));
 		}
 		return new WeeklyReportView(days, weeklyCoverageLabel(presentDays));
+	}
+
+	static String weeklyBarLevel(Double value, double max) {
+		if (value == null || !Double.isFinite(value)) {
+			return "none";
+		}
+		if (value <= 0.0 || max <= 0.0) {
+			return "zero";
+		}
+		double ratio = value / max;
+		if (ratio >= 0.85) {
+			return "peak";
+		}
+		if (ratio >= 0.60) {
+			return "high";
+		}
+		if (ratio >= 0.35) {
+			return "mid";
+		}
+		return "low";
 	}
 
 	static String weeklyCoverageLabel(int presentDays) {
@@ -394,7 +422,10 @@ class AdminOverviewPageController {
 	record DatapackBlockerRow(String label, long count) {
 	}
 
-	record WeeklyReportDay(String weekday, String dateLabel, String value, boolean today, boolean weekend) {
+	record WeeklyReportDay(String weekday, String dateLabel, String value, boolean today, boolean weekend, String barLevel) {
+		WeeklyReportDay(String weekday, String dateLabel, String value, boolean today, boolean weekend) {
+			this(weekday, dateLabel, value, today, weekend, "none");
+		}
 	}
 
 	record WeeklyReportView(List<WeeklyReportDay> days, String summaryLabel) {

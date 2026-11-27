@@ -59,7 +59,7 @@
 			<dt>좌표</dt>
 			<dd th:text="${report.coordinateLabel}">위치 없음</dd>
 			<dt>접수일</dt>
-			<dd th:text="${report.createdAt}">2026-06-15T10:00:00</dd>
+			<dd th:text="${report.createdAt != null ? #temporals.format(report.createdAt, 'yyyy-MM-dd HH:mm') : '없음'}">2026-06-15 10:00</dd>
 		</dl>
 	</section>
 
@@ -87,7 +87,7 @@
 			<dt>확인한 사람</dt>
 			<dd th:text="${report.reviewedBy != null ? report.reviewedBy : '없음'}">없음</dd>
 			<dt>확인일</dt>
-			<dd th:text="${report.reviewedAt != null ? report.reviewedAt : '없음'}">없음</dd>
+			<dd th:text="${report.reviewedAt != null ? #temporals.format(report.reviewedAt, 'yyyy-MM-dd HH:mm') : '없음'}">없음</dd>
 			<dt>기준 신고</dt>
 			<dd th:text="${report.duplicateOfReportId != null ? report.duplicateOfReportId : '없음'}">없음</dd>
 		</dl>
@@ -116,7 +116,7 @@
 				<td th:text="${audit.decisionLabel}">승인</td>
 				<td th:text="${audit.previousStatusLabel}">접수됨</td>
 				<td th:text="${audit.nextStatusLabel}">반영됨</td>
-				<td th:text="${audit.createdAt}">2026-06-15T10:00:00</td>
+				<td th:text="${audit.createdAt != null ? #temporals.format(audit.createdAt, 'yyyy-MM-dd HH:mm') : '없음'}">2026-06-15 10:00</td>
 			</tr>
 			</tbody>
 		</table>

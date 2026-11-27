@@ -77,7 +77,7 @@
 			<ul class="dashboard-week-days" aria-label="이번 주 최근 24시간 제보 스냅샷">
 				<li th:each="day : ${weeklyReport.days}" class="dashboard-week-day"
 				    th:classappend="${(day.today ? ' is-today' : '') + (day.weekend ? ' is-weekend' : '')}"
-				    th:attr="data-weekday=${day.weekday}">
+				    th:attr="data-weekday=${day.weekday},data-bar-level=${day.barLevel}">
 					<span th:text="${day.weekday}">월</span>
 					<strong th:insert="~{admin/fragments/missing-value :: value(${day.value == '—' ? null : day.value}, '집계 없음')}"
 					        th:title="${day.dateLabel}">0</strong>
