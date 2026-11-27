@@ -74,17 +74,22 @@ SOFTWARE.
                         http://www.apache.org/licenses/
 ```
 
-## 4. Tabler UI (`tabler/tabler`)
-- **Upstream**: https://github.com/tabler/tabler
+## 4. Tabler UI (`tabler/tabler`) & Tabler Icons (`tabler/tabler-icons`)
+- **Upstream**: https://github.com/tabler/tabler , https://github.com/tabler/tabler-icons (`v3.53.0`)
 - **License**: MIT License
 - **Attribution**: Copyright (c) 2018-2026 The Tabler Authors (Paweł Kuna)
-- **Ported / Adapted Files**:
+- **Vendored / Ported Assets & Files**:
+  - `backend/src/main/resources/static/vendor/tabler-icons-3.53.0/LICENSE`
+  - `backend/src/main/resources/static/vendor/tabler-icons-3.53.0/SHA256SUMS.txt`
+  - `backend/src/main/resources/static/vendor/tabler-icons-3.53.0/icons/*.svg` (32 verbatim outline SVG icons)
+  - `backend/src/main/resources/static/icons/admin-symbols.svg` and `tabler-symbols.svg` (sprites composed verbatim from vendored `@tabler/icons@3.53.0` SVGs)
   - `backend/src/main/resources/static/css/admin-components.css`
+  - `backend/src/main/resources/static/css/admin-data.css`
   - `backend/src/main/resources/static/css/operator-v3.css`
 - **3-Step OSS Evaluation**:
-  1. Standalone package check: Spring Boot/Thymeleaf static assets do not use an npm/Sass build pipeline (`vendor/` is SRI-pinned to `htmx`, `alpinejs-csp`, and `chartjs`), and importing Tabler's full CSS bundle introduces raw hex colors, shadows, and radii disallowed by `AdminDesignGuardTest`.
-  2. Existing dependency reuse: no UI table/card CSS primitives exist in `vendor/`.
-  3. Reference port & optimization: adapted Tabler `_cards.scss` (`.card-table` flush border/radius/shadow reset), `_tables.scss` (`tabular-nums` alignment and neutral header dividers), and `_empty.scss` spacing rules mapped directly to `--admin-*` semantic tokens.
+  1. Standalone package check: Spring Boot/Thymeleaf static assets do not use an npm/Sass build pipeline (`vendor/` is SRI/SHA-256 verified), and importing Tabler's full CSS bundle introduces raw hex colors, shadows, and radii disallowed by `AdminDesignGuardTest`. Verbatim outline `.svg` files + `LICENSE` + `SHA256SUMS.txt` ARE vendored directly into `static/vendor/tabler-icons-3.53.0/`.
+  2. Existing dependency reuse: no icon SVG library or table/datagrid/card CSS primitives exist in `vendor/` (`htmx`, `alpinejs-csp`, `chartjs`).
+  3. Reference port & optimization: vendored verbatim `@tabler/icons@3.53.0` outline SVGs and composed `<symbol>` sprites (`admin-symbols.svg`, `tabler-symbols.svg`), plus adapted Tabler `_cards.scss` (`.card-table`), `_tables.scss` (`tabular-nums`), `_datagrid.scss` (`.datagrid`), and `_empty.scss` mapped strictly to `--admin-*` semantic tokens.
 
 ## 5. Primer CSS (`primer/css`)
 - **Upstream**: https://github.com/primer/css
