@@ -1036,19 +1036,45 @@
 	min-height: 28px;
 	height: 28px;
 	padding: 0 10px;
-	border: 0;
-	background: transparent;
+	border: 1px solid var(--admin-border);
+	background: var(--admin-surface);
 	color: var(--admin-ink-2);
 	font-size: 12px;
 	font-weight: var(--admin-w-medium);
 	cursor: pointer;
 	border-radius: var(--admin-radius-control);
-	transition: background-color 0.15s ease, color 0.15s ease;
+	transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
 .admin-v3 .save-view button[type="submit"]:hover {
-	background: var(--admin-bg);
+	background: var(--admin-header-bg);
+	border-color: var(--admin-border-strong);
 	color: var(--admin-ink);
+}
+
+@media (max-width: 768px) {
+	.admin-v3 .saved-views {
+		padding: 0;
+	}
+
+	.admin-v3 .save-view {
+		margin-left: 0;
+		width: 100%;
+		flex-wrap: wrap;
+	}
+
+	.admin-v3 .save-view input[type="text"] {
+		flex: 1 1 140px;
+		width: auto;
+		min-height: 36px;
+		height: 36px;
+	}
+
+	.admin-v3 .save-view button[type="submit"] {
+		min-height: 36px;
+		height: 36px;
+		padding: 0 12px;
+	}
 }
 
 /* 표준 빈 상태(#1737) — 텍스트 중심, 과장 박스 금지 */
@@ -1281,8 +1307,39 @@
 }
 
 .admin-v3 .coordinate-badge .pin-icon {
-	font-size: 11px;
-	line-height: 1;
+	width: 14px;
+	height: 14px;
+	display: block;
+}
+
+/* Tabler _datagrid.scss 패턴(MIT, tabler/tabler): 상세/메타 키-값 그리드 */
+.admin-v3 .datagrid {
+	--datagrid-padding: 16px;
+	--datagrid-item-width: 180px;
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(var(--datagrid-item-width), 1fr));
+	gap: var(--datagrid-padding);
+	margin: 12px 0 0;
+}
+
+.admin-v3 .datagrid-item {
+	min-width: 0;
+}
+
+.admin-v3 .datagrid-title {
+	margin-bottom: 4px;
+	color: var(--admin-ink-3);
+	font-size: var(--admin-fs-meta);
+	font-weight: var(--admin-w-strong);
+	line-height: 1.3;
+}
+
+.admin-v3 .datagrid-content {
+	margin: 0;
+	color: var(--admin-ink);
+	font-size: var(--admin-fs-control);
+	font-weight: var(--admin-w-medium);
+	overflow-wrap: anywhere;
 }
 
 /* 신고 사진 썸네일: 목록에서 첨부 미리보기, 클릭 시 원본으로 이동 */

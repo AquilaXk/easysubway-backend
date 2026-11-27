@@ -206,6 +206,7 @@ input:focus-visible {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
+	gap: 6px;
 	width: 100%;
 	min-height: 36px;
 	padding: 6px 12px;
@@ -219,6 +220,16 @@ input:focus-visible {
 	cursor: pointer;
 	line-height: 1.2;
 	transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.operator-logout-btn::before {
+	content: "";
+	width: 15px;
+	height: 15px;
+	flex-shrink: 0;
+	background-color: currentColor;
+	-webkit-mask: url("/vendor/tabler-icons-3.53.0/icons/logout.svg") no-repeat center / contain;
+	mask: url("/vendor/tabler-icons-3.53.0/icons/logout.svg") no-repeat center / contain;
 }
 
 .operator-logout-btn:hover {
@@ -568,7 +579,6 @@ input:focus-visible {
 	max-block-size: min(70vh, 640px);
 	overflow: auto;
 	overscroll-behavior-inline: contain;
-	scrollbar-gutter: stable;
 	isolation: isolate;
 }
 
@@ -672,6 +682,10 @@ input:focus-visible {
 }
 
 .table-toolbar button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
 	min-height: 38px;
 	border: 1px solid var(--admin-accent);
 	border-radius: var(--admin-radius-control);
@@ -679,6 +693,11 @@ input:focus-visible {
 	color: var(--admin-on-primary);
 	padding: 0 12px;
 	font-weight: var(--admin-w-strong);
+	cursor: pointer;
+}
+
+.operator-btn-icon {
+	flex-shrink: 0;
 }
 
 .data-table th[aria-sort] a {
@@ -1133,7 +1152,14 @@ input:focus-visible {
 		display: none;
 	}
 
-	.metric-grid,
+	.metric-grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	.metric-grid > .metric:last-child:nth-child(odd) {
+		grid-column: 1 / -1;
+	}
+
 	.metric-summary-split,
 	.metric-spec-list,
 	.desktop-grid-2 {
@@ -1148,5 +1174,29 @@ input:focus-visible {
 
 	.topbar-note {
 		white-space: normal;
+	}
+}
+
+@media (max-width: 640px) {
+	.desktop-topbar {
+		gap: 8px;
+		padding: 12px 14px;
+	}
+
+	.desktop-page-name {
+		font-size: 18px;
+	}
+
+	.topbar-note {
+		padding: 6px 10px;
+		font-size: 11px;
+	}
+
+	.desktop-content {
+		padding: 14px 14px 32px;
+	}
+
+	.page-head h1 {
+		font-size: 20px;
 	}
 }

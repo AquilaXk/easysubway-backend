@@ -1178,21 +1178,28 @@
 	}
 
 	.dashboard-week-days {
-		gap: 2px;
+		gap: 4px;
 		margin-top: 14px;
+		grid-template-columns: repeat(7, minmax(38px, 1fr));
+		overflow-x: auto;
 	}
 
 	.dashboard-week-day {
 		gap: 6px;
-		padding: 8px 1px;
+		min-height: 90px;
+		padding: 8px 2px;
+	}
+
+	.dashboard-week-day::before {
+		width: 10px;
 	}
 
 	.dashboard-week-day strong {
-		font-size: 15px;
+		font-size: 13px;
 	}
 
 	.admin-v3 .dashboard-reference-lower .admin-panel {
-		padding: 20px;
+		padding: 16px;
 	}
 
 	.dashboard-triage-list {
@@ -1338,7 +1345,7 @@
 	cursor: pointer;
 	appearance: none;
 	-webkit-appearance: none;
-	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='rgb(105,112,137)' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='rgb(105,112,137)' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6l6 -6'/%3E%3C/svg%3E");
 	background-repeat: no-repeat;
 	background-position: right 8px center;
 	transition: border-color 0.15s ease, background-color 0.15s ease;
@@ -1390,21 +1397,35 @@
 }
 
 .table-toolbar-unified .admin-list-toolbar-search button[type="submit"] {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
 	height: 100%;
 	min-height: 100%;
-	padding: 0 12px 0 6px;
+	padding: 0 12px;
 	border: 0;
-	background: transparent;
-	color: var(--admin-ink-3);
+	border-left: 1px solid var(--admin-border);
+	background: var(--admin-surface-2);
+	color: var(--admin-ink-2);
 	font-size: 12px;
-	font-weight: var(--admin-w-medium);
+	font-weight: var(--admin-w-strong);
 	cursor: pointer;
-	border-radius: 0;
-	transition: color 0.15s ease;
+	border-radius: 0 var(--admin-radius-control) var(--admin-radius-control) 0;
+	transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.table-toolbar-unified .admin-list-toolbar-search button[type="submit"]::before {
+	content: "";
+	width: 14px;
+	height: 14px;
+	flex: 0 0 auto;
+	background: currentColor;
+	-webkit-mask: url("/vendor/tabler-icons-3.53.0/icons/search.svg") no-repeat center / contain;
+	mask: url("/vendor/tabler-icons-3.53.0/icons/search.svg") no-repeat center / contain;
 }
 
 .table-toolbar-unified .admin-list-toolbar-search button[type="submit"]:hover {
-	background: transparent;
+	background: var(--admin-header-bg);
 	color: var(--admin-ink);
 }
 
@@ -1505,27 +1526,43 @@
 
 .admin-v3.has-js .table-toolbar-unified .admin-toolbar-sheet-trigger {
 	display: inline-flex;
-	min-height: 32px;
+	min-height: 34px;
 	align-items: center;
 	gap: 6px;
-	padding: 0 10px;
-	border: 0;
+	padding: 0 12px;
+	border: 1px solid var(--admin-border);
 	border-radius: var(--admin-radius-control);
-	background: transparent;
+	background: var(--admin-surface);
 	color: var(--admin-ink-2);
 	font-size: 13px;
 	font-weight: var(--admin-w-medium);
 	cursor: pointer;
-	transition: background-color 0.15s ease, color 0.15s ease;
+	transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.admin-v3.has-js .table-toolbar-unified .admin-toolbar-sheet-trigger::before {
+	content: "";
+	width: 14px;
+	height: 14px;
+	flex: 0 0 auto;
+	background: currentColor;
+	-webkit-mask: url("/vendor/tabler-icons-3.53.0/icons/settings.svg") no-repeat center / contain;
+	mask: url("/vendor/tabler-icons-3.53.0/icons/settings.svg") no-repeat center / contain;
+}
+
+.admin-v3.has-js .table-toolbar-unified .admin-toolbar-filter-trigger::before {
+	-webkit-mask-image: url("/vendor/tabler-icons-3.53.0/icons/filter.svg");
+	mask-image: url("/vendor/tabler-icons-3.53.0/icons/filter.svg");
 }
 
 .admin-v3.has-js .table-toolbar-unified .admin-toolbar-sheet-trigger:hover {
-	background: var(--admin-bg);
+	background: var(--admin-header-bg);
+	border-color: var(--admin-border-strong);
 	color: var(--admin-ink);
 }
 
 .admin-v3.has-js .table-toolbar-unified .admin-toolbar-sheet-trigger[aria-expanded="true"] {
-	border: 0;
+	border: 1px solid var(--admin-border-strong);
 	color: var(--admin-accent-ink);
 	background: var(--admin-accent-soft);
 	font-weight: var(--admin-w-strong);
@@ -1586,7 +1623,7 @@
 	border: 1px solid var(--admin-border);
 	border-radius: var(--admin-radius-control);
 	background-color: var(--admin-surface);
-	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6l6 -6'/%3E%3C/svg%3E");
 	background-repeat: no-repeat;
 	background-position: right 10px center;
 	color: var(--admin-ink);

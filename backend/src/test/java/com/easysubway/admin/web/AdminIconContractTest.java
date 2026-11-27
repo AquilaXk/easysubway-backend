@@ -20,7 +20,9 @@ class AdminIconContractTest {
 	private static final Path ROOT = Path.of("..").toAbsolutePath().normalize();
 
 	private static final String SPRITE = "backend/src/main/resources/static/icons/admin-symbols.svg";
+	private static final String EXTENDED_SPRITE = "backend/src/main/resources/static/icons/tabler-symbols.svg";
 	private static final String FRAGMENT = "backend/src/main/resources/templates/admin/fragments/icon.html";
+	private static final String TABLER_VENDOR_DIR = "backend/src/main/resources/static/vendor/tabler-icons-3.53.0";
 
 	// #2666: 관리자 셸에서 사용하는 공통 동작·workspace 아이콘 inventory를 고정한다.
 	private static final List<String> INVENTORY = List.of(
@@ -62,7 +64,7 @@ class AdminIconContractTest {
 	}
 
 	@Test
-	@DisplayName("각 symbol은 20x20 뷰박스와 currentColor 라인 스펙을 사용한다")
+	@DisplayName("각 symbol은 vendored Tabler 24x24 뷰박스와 currentColor 라인 스펙을 사용한다")
 	void eachSymbolUsesLineSpec() throws IOException {
 		String svg = read(SPRITE);
 		Matcher symbols = SYMBOL.matcher(svg);
@@ -71,10 +73,10 @@ class AdminIconContractTest {
 			String tag = symbols.group();
 			assertThat(tag)
 				.as("symbol 스펙: %s", tag)
-				.contains("viewBox=\"0 0 20 20\"")
+				.contains("viewBox=\"0 0 24 24\"")
 				.contains("fill=\"none\"")
 				.contains("stroke=\"currentColor\"")
-				.contains("stroke-width=\"1.75\"")
+				.contains("stroke-width=\"2\"")
 				.contains("stroke-linecap=\"round\"")
 				.contains("stroke-linejoin=\"round\"");
 			checked++;
@@ -132,10 +134,17 @@ class AdminIconContractTest {
 	}
 
 	@Test
-	@DisplayName("sprite와 fragment 파일이 프로젝트 소유 경로에 존재한다")
-	void projectOwnedAssetsExist() {
+	@DisplayName("sprite와 fragment 파일과 Tabler Icons MIT vendor 자산이 프로젝트 소유 경로에 존재한다")
+	void projectOwnedAssetsExist() throws IOException {
 		assertThat(Files.exists(ROOT.resolve(SPRITE))).as("sprite 파일 존재").isTrue();
+		assertThat(Files.exists(ROOT.resolve(EXTENDED_SPRITE))).as("확장 Tabler sprite 파일 존재").isTrue();
 		assertThat(Files.exists(ROOT.resolve(FRAGMENT))).as("fragment 파일 존재").isTrue();
+		assertThat(Files.exists(ROOT.resolve(TABLER_VENDOR_DIR).resolve("LICENSE"))).as("Tabler LICENSE 존재").isTrue();
+		assertThat(Files.exists(ROOT.resolve(TABLER_VENDOR_DIR).resolve("SHA256SUMS.txt"))).as("Tabler SHA256SUMS 존재").isTrue();
+
+		String extendedSvg = XML_COMMENT.matcher(read(EXTENDED_SPRITE)).replaceAll("");
+		assertThat(HEX_COLOR.matcher(extendedSvg).find()).as("확장 sprite에 raw hex color가 없다").isFalse();
+		assertThat(EXTERNAL_REF.matcher(extendedSvg).find()).as("확장 sprite에 원격 참조가 없다").isFalse();
 	}
 
 	private static String read(String path) throws IOException {

@@ -236,7 +236,9 @@
 							<div class="report-inline-evidence">
 								<span th:if="${report.coordinateLabel != '위치 없음' and report.coordinateLabel != '—' and !#strings.isEmpty(report.coordinateLabel)}"
 								      class="coordinate-badge" th:title="|좌표: ${report.coordinateLabel}|">
-									<span class="pin-icon" aria-hidden="true">📍</span>
+									<svg class="admin-icon pin-icon" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" focusable="false">
+										<use th:attr="href=|@{/icons/tabler-symbols.svg}#map-pin|" href="/icons/tabler-symbols.svg#map-pin"></use>
+									</svg>
 								</span>
 								<th:block th:if="${report.hasPhoto}">
 									<a th:if="${canReadPhoto}" class="report-thumb"

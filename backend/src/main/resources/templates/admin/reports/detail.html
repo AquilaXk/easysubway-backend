@@ -35,61 +35,91 @@
 
 	<section class="admin-panel">
 		<h2>신고 내용</h2>
-		<dl>
-			<dt>신고 번호</dt>
-			<dd th:text="${report.id}">report-id</dd>
-			<dt>상태</dt>
-			<dd><span th:replace="~{admin/fragments/shell :: statusAuto(${report.statusLabel})}">접수됨</span></dd>
-			<dt>유형</dt>
-			<dd th:text="${report.reportTypeLabel}">고장</dd>
-			<dt>내용</dt>
-			<dd th:text="${report.description}">신고 내용</dd>
-			<dt>역</dt>
-			<dd>
-				<!-- 역 허브 크로스링크: 인간 친화적 역명 -->
-				<a th:href="@{/admin/stations/{stationId}/page(stationId=${report.stationId},tab='reports')}"
-				   th:text="${stationLabel}">상록수</a>
-			</dd>
-			<dt>시설</dt>
-			<dd th:text="${facilityLabel}">엘리베이터</dd>
-			<dt th:if="${report.correctionOverrideHref != null}">임시 오버라이드</dt>
-			<dd th:if="${report.correctionOverrideHref != null}"><a class="admin-btn outline" th:href="@{__${report.correctionOverrideHref}__}">수동 오버라이드 요청</a></dd>
-			<dt>신고자</dt>
-			<dd th:text="${report.userId}">user-id</dd>
-			<dt>좌표</dt>
-			<dd th:text="${report.coordinateLabel}">위치 없음</dd>
-			<dt>접수일</dt>
-			<dd th:text="${report.createdAt != null ? #temporals.format(report.createdAt, 'yyyy-MM-dd HH:mm') : '없음'}">2026-06-15 10:00</dd>
+		<dl class="datagrid">
+			<div class="datagrid-item">
+				<dt class="datagrid-title">신고 번호</dt>
+				<dd class="datagrid-content" th:text="${report.id}">report-id</dd>
+			</div>
+			<div class="datagrid-item">
+				<dt class="datagrid-title">상태</dt>
+				<dd class="datagrid-content"><span th:replace="~{admin/fragments/shell :: statusAuto(${report.statusLabel})}">접수됨</span></dd>
+			</div>
+			<div class="datagrid-item">
+				<dt class="datagrid-title">유형</dt>
+				<dd class="datagrid-content" th:text="${report.reportTypeLabel}">고장</dd>
+			</div>
+			<div class="datagrid-item">
+				<dt class="datagrid-title">내용</dt>
+				<dd class="datagrid-content" th:text="${report.description}">신고 내용</dd>
+			</div>
+			<div class="datagrid-item">
+				<dt class="datagrid-title">역</dt>
+				<dd class="datagrid-content">
+					<!-- 역 허브 크로스링크: 인간 친화적 역명 -->
+					<a th:href="@{/admin/stations/{stationId}/page(stationId=${report.stationId},tab='reports')}"
+					   th:text="${stationLabel}">상록수</a>
+				</dd>
+			</div>
+			<div class="datagrid-item">
+				<dt class="datagrid-title">시설</dt>
+				<dd class="datagrid-content" th:text="${facilityLabel}">엘리베이터</dd>
+			</div>
+			<div class="datagrid-item" th:if="${report.correctionOverrideHref != null}">
+				<dt class="datagrid-title">임시 오버라이드</dt>
+				<dd class="datagrid-content"><a class="admin-btn outline" th:href="@{__${report.correctionOverrideHref}__}">수동 오버라이드 요청</a></dd>
+			</div>
+			<div class="datagrid-item">
+				<dt class="datagrid-title">신고자</dt>
+				<dd class="datagrid-content" th:text="${report.userId}">user-id</dd>
+			</div>
+			<div class="datagrid-item">
+				<dt class="datagrid-title">좌표</dt>
+				<dd class="datagrid-content" th:text="${report.coordinateLabel}">위치 없음</dd>
+			</div>
+			<div class="datagrid-item">
+				<dt class="datagrid-title">접수일</dt>
+				<dd class="datagrid-content" th:text="${report.createdAt != null ? #temporals.format(report.createdAt, 'yyyy-MM-dd HH:mm') : '없음'}">2026-06-15 10:00</dd>
+			</div>
 		</dl>
 	</section>
 
 	<section class="admin-panel">
 		<h2>사진</h2>
-		<dl>
-			<dt>파일명</dt>
-			<dd th:text="${report.hasPhoto() ? report.photoFileName : '없음'}">없음</dd>
-			<dt>미리보기</dt>
-			<dd>
-				<span th:if="${!report.hasPhoto()}">없음</span>
-				<!-- 사진 열람 권한(REPORT_PHOTO_READ)이 있을 때만 미리보기, 없으면 '있음' 텍스트(#1740). -->
-				<img th:if="${report.hasPhoto() and canReadPhoto}"
-				     class="photo-preview"
-				     th:src="@{/admin/reports/{reportId}/photo/thumbnail(reportId=${report.id})}"
-				     alt="첨부 사진">
-				<span th:if="${report.hasPhoto() and !canReadPhoto}">있음</span>
-			</dd>
+		<dl class="datagrid">
+			<div class="datagrid-item">
+				<dt class="datagrid-title">파일명</dt>
+				<dd class="datagrid-content" th:text="${report.hasPhoto() ? report.photoFileName : '없음'}">없음</dd>
+			</div>
+			<div class="datagrid-item">
+				<dt class="datagrid-title">미리보기</dt>
+				<dd class="datagrid-content">
+					<span th:if="${!report.hasPhoto()}">없음</span>
+					<!-- 사진 열람 권한(REPORT_PHOTO_READ)이 있을 때만 미리보기, 없으면 '있음' 텍스트(#1740). -->
+					<img th:if="${report.hasPhoto() and canReadPhoto}"
+					     class="photo-preview"
+					     th:src="@{/admin/reports/{reportId}/photo/thumbnail(reportId=${report.id})}"
+					     alt="첨부 사진">
+					<span th:if="${report.hasPhoto() and !canReadPhoto}">있음</span>
+				</dd>
+			</div>
 		</dl>
 	</section>
 
 	<section class="admin-panel">
 		<h2>확인 기록</h2>
-		<dl>
-			<dt>확인한 사람</dt>
-			<dd th:text="${report.reviewedBy != null ? report.reviewedBy : '없음'}">없음</dd>
-			<dt>확인일</dt>
-			<dd th:text="${report.reviewedAt != null ? #temporals.format(report.reviewedAt, 'yyyy-MM-dd HH:mm') : '없음'}">없음</dd>
-			<dt>기준 신고</dt>
-			<dd th:text="${report.duplicateOfReportId != null ? report.duplicateOfReportId : '없음'}">없음</dd>
+		<dl class="datagrid">
+			<div class="datagrid-item">
+				<dt class="datagrid-title">확인한 사람</dt>
+				<dd class="datagrid-content" th:text="${report.reviewedBy != null ? report.reviewedBy : '없음'}">없음</dd>
+			</div>
+			<div class="datagrid-item">
+				<dt class="datagrid-title">확인일</dt>
+				<dd class="datagrid-content" th:text="${report.reviewedAt != null ? #temporals.format(report.reviewedAt, 'yyyy-MM-dd HH:mm') : '없음'}">없음</dd>
+			</div>
+			<div class="datagrid-item">
+				<dt class="datagrid-title">기준 신고</dt>
+				<dd class="datagrid-content" th:text="${report.duplicateOfReportId != null ? report.duplicateOfReportId : '없음'}">없음</dd>
+			</div>
 		</dl>
 	</section>
 
