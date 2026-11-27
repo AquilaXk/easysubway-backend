@@ -73,3 +73,29 @@ SOFTWARE.
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
 ```
+
+## 4. Tabler UI (`tabler/tabler`)
+- **Upstream**: https://github.com/tabler/tabler
+- **License**: MIT License
+- **Attribution**: Copyright (c) 2018-2026 The Tabler Authors (Paweł Kuna)
+- **Ported / Adapted Files**:
+  - `backend/src/main/resources/static/css/admin-components.css`
+  - `backend/src/main/resources/static/css/operator-v3.css`
+- **3-Step OSS Evaluation**:
+  1. Standalone package check: Spring Boot/Thymeleaf static assets do not use an npm/Sass build pipeline (`vendor/` is SRI-pinned to `htmx`, `alpinejs-csp`, and `chartjs`), and importing Tabler's full CSS bundle introduces raw hex colors, shadows, and radii disallowed by `AdminDesignGuardTest`.
+  2. Existing dependency reuse: no UI table/card CSS primitives exist in `vendor/`.
+  3. Reference port & optimization: adapted Tabler `_cards.scss` (`.card-table` flush border/radius/shadow reset), `_tables.scss` (`tabular-nums` alignment and neutral header dividers), and `_empty.scss` spacing rules mapped directly to `--admin-*` semantic tokens.
+
+## 5. Primer CSS (`primer/css`)
+- **Upstream**: https://github.com/primer/css
+- **License**: MIT License
+- **Attribution**: Copyright (c) GitHub, Inc.
+- **Ported / Adapted Files**:
+  - `backend/src/main/resources/static/css/admin-components.css`
+  - `backend/src/main/resources/static/css/operator-v3.css`
+  - `backend/src/main/resources/templates/admin/fragments/empty-state.html`
+  - `backend/src/main/resources/templates/operator/fragments/empty-state.html`
+- **3-Step OSS Evaluation**:
+  1. Standalone package check: Primer's compiled CSS depends on Sass build steps and palette variables outside the `--admin-*` design token contract enforced by `AdminDesignGuardTest`.
+  2. Existing dependency reuse: no blankslate, subhead, or counter primitives exist in `vendor/`.
+  3. Reference port & optimization: adapted Primer `.blankslate` (icon badge, title, concise next-action hierarchy), `.Subhead` header divider pattern, and `.Counter` numeric pill mapped to `--admin-*` semantic tokens without runtime overhead or raw color literals.
