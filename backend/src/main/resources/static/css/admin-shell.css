@@ -31,6 +31,10 @@
 	color: var(--admin-ink-2);
 }
 
+.has-command-palette-open .admin-sidebar {
+	z-index: 85;
+}
+
 .admin-brand {
 	display: flex;
 	align-items: center;
@@ -143,6 +147,10 @@
 .admin-v3 .admin-nav-workspace-toggle:hover {
 	background: color-mix(in srgb, var(--admin-on-primary) 8%, transparent);
 	color: var(--admin-on-primary);
+}
+
+.admin-nav-workspace.is-current {
+	background: color-mix(in srgb, var(--admin-on-primary) 5%, transparent);
 }
 
 .admin-nav-workspace.is-current .admin-nav-workspace-name {
@@ -376,22 +384,33 @@
 .admin-topbar-location {
 	display: inline-flex;
 	align-items: center;
-	gap: 8px;
-	font-size: var(--admin-fs-control);
+	gap: 7px;
+	min-width: 0;
+	padding: 4px 10px;
+	border: 1px solid var(--admin-border);
+	border-radius: var(--admin-radius-control);
+	background: var(--admin-surface-2);
+	font-size: var(--admin-fs-meta);
 	color: var(--admin-ink-2);
 }
 
 .admin-topbar-crumb-parent {
 	color: var(--admin-ink-3);
-	font-weight: var(--admin-w-body);
+	font-weight: var(--admin-w-medium);
+	white-space: nowrap;
 }
 
 .admin-topbar-crumb-sep {
 	color: var(--admin-ink-3);
 	font-size: var(--admin-fs-meta);
+	opacity: 0.7;
 }
 
 .admin-topbar-crumb-current {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
 	color: var(--admin-ink);
 	font-weight: var(--admin-w-strong);
 }
@@ -809,6 +828,18 @@
 
 	.has-js.sidebar-open .admin-sidebar {
 		transform: translateX(0);
+	}
+
+	.has-js.has-command-palette-open:not(.sidebar-open) .admin-sidebar {
+		transform: none;
+		visibility: hidden;
+		pointer-events: none;
+		transition: none;
+	}
+
+	.has-js.has-command-palette-open #command-palette-overlay {
+		visibility: visible;
+		pointer-events: auto;
 	}
 
 	/* 오프캔버스 터치 타깃(#2416): ≤1024px에서 사이드바 링크·퀵서치가 44×44px 이상이 되도록 한다. */

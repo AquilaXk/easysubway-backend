@@ -999,7 +999,23 @@ class AdminDesignGuardTest {
 		assertThat(read("backend/src/main/resources/templates/admin/login.html"))
 			.contains("class=\"login-security-notice\"");
 		assertThat(read("backend/src/main/resources/templates/admin/fragments/shell.html"))
-			.contains("class=\"command-palette-footer\"");
+			.contains("class=\"command-palette-footer\"")
+			.contains("class=\"command-palette-quick\"")
+			.contains("adminLocation.workspaceLabel()");
+		assertThat(read("backend/src/main/resources/templates/admin/codes/list.html"))
+			.contains("class=\"admin-form admin-form-narrow\"");
+		assertThat(components)
+			.contains(".admin-v3 .admin-table-scroll table:not(.admin-kv-table) thead th")
+			.contains(".admin-v3 .admin-table-scroll tbody td[colspan] > .empty-state")
+			.contains("z-index: var(--admin-z-toast);");
+		assertThat(data)
+			.contains("border-right: 0;")
+			.contains(".admin-v3.has-js .table-toolbar-unified .admin-toolbar-sheet-trigger");
+		assertThat(read("backend/src/main/resources/static/js/admin/app.js"))
+			.contains("promoteToastRegions")
+			.contains("has-command-palette-open");
+		assertThat(read(CSS_SHELL))
+			.contains(".has-command-palette-open .admin-sidebar");
 	}
 
 	private static int count(Pattern pattern, String source) {

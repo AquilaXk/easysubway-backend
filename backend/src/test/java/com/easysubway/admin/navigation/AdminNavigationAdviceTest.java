@@ -11,6 +11,7 @@ import java.util.stream.Collectors;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.env.MockEnvironment;
+import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.authentication.TestingAuthenticationToken;
 import org.springframework.security.core.authority.AuthorityUtils;
@@ -236,5 +237,35 @@ class AdminNavigationAdviceTest {
 			.satisfies(section -> assertThat(section.programs())
 				.extracting(AdminProgram::id)
 				.containsExactly("a-stations", "a-facilities", "a-quality"));
+	}
+
+	@Test
+	@DisplayName("adminLocation은 현재 요청 경로를 workspace·화면명으로 정확히 매핑하고 null 요청에 안전하게 폴백한다")
+	void adminLocationResolvesWorkspaceAndProgramByLongestPrefix() {
+		AdminNavigationAdvice advice = new AdminNavigationAdvice(new MockEnvironment());
+
+		assertThat(advice.adminLocation(null))
+			.isEqualTo(new AdminNavigationAdvice.AdminLocation("overview", "개요", "통합 대시보드"));
+
+		MockHttpServletRequest editorReq = new MockHttpServletRequest("GET", "/ctx/admin/facilities/editor/page");
+		editorReq.setContextPath("/ctx");
+		assertThat(advice.adminLocation(editorReq))
+			.isEqualTo(new AdminNavigationAdvice.AdminLocation("accessibility-data", "역·접근성 데이터", "역 구조·동선 편집"));
+
+		MockHttpServletRequest privacyReq = new MockHttpServletRequest("GET", "/admin/audits/privacy/page");
+		assertThat(advice.adminLocation(privacyReq))
+			.isEqualTo(new AdminNavigationAdvice.AdminLocation("system-audit", "시스템·감사", "개인정보 조회 로그"));
+
+		MockHttpServletRequest reportDetailReq = new MockHttpServletRequest("GET", "/admin/reports/r1/page");
+		assertThat(advice.adminLocation(reportDetailReq))
+			.isEqualTo(new AdminNavigationAdvice.AdminLocation("accessibility-data", "역·접근성 데이터", "제보 상세"));
+
+		MockHttpServletRequest elevatorStatusReq = new MockHttpServletRequest("GET", "/admin/reports/elevator-status/page");
+		assertThat(advice.adminLocation(elevatorStatusReq))
+			.isEqualTo(new AdminNavigationAdvice.AdminLocation("accessibility-data", "역·접근성 데이터", "승강기 가동 상태 확인"));
+
+		MockHttpServletRequest searchReq = new MockHttpServletRequest("GET", "/admin/search");
+		assertThat(advice.adminLocation(searchReq))
+			.isEqualTo(new AdminNavigationAdvice.AdminLocation("console", "콘솔", "통합 검색"));
 	}
 }

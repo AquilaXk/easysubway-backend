@@ -21,6 +21,16 @@
 	overflow: hidden;
 	display: flex;
 	flex-direction: column;
+	justify-content: flex-start;
+	gap: 16px;
+}
+
+.admin-v3 .dashboard-overview-grid .dashboard-current-panel {
+	justify-content: space-between;
+	gap: 0;
+}
+
+.admin-v3 .dashboard-overview-grid .dashboard-weekly-panel {
 	justify-content: space-between;
 }
 
@@ -314,48 +324,51 @@
 .dashboard-week-days {
 	display: grid;
 	grid-template-columns: repeat(7, minmax(0, 1fr));
-	gap: 6px;
+	gap: 8px;
 	list-style: none;
 	margin: 14px 0 0;
 	padding: 0;
 	background: transparent;
 	border: 0;
-	align-items: flex-end;
+	align-items: stretch;
+	flex: 1;
 }
 
 .dashboard-week-day {
 	display: flex;
 	flex-direction: column;
 	align-items: center;
-	justify-content: flex-end;
-	gap: 6px;
+	justify-content: space-between;
+	gap: 8px;
 	min-width: 0;
-	height: 82px;
-	padding: 8px 4px;
-	border: 1px solid transparent;
+	min-height: 112px;
+	padding: 12px 4px 10px;
+	border: 1px solid var(--admin-border);
 	border-radius: var(--admin-radius-control);
-	background: transparent;
+	background: var(--admin-surface-2);
 	transition: background-color 0.15s ease, border-color 0.15s ease;
-	position: relative;
 }
 
 .dashboard-week-day::before {
 	content: "";
 	display: block;
-	width: 8px;
-	height: 26px;
-	border-radius: 4px;
-	background: var(--admin-border);
-	transition: height 0.2s ease, background-color 0.15s ease;
+	width: 10px;
+	height: 40px;
+	border-radius: var(--admin-radius-badge);
+	background: var(--admin-border-strong);
+	opacity: 0.45;
+	transition: height 0.2s ease, background-color 0.15s ease, opacity 0.15s ease;
 	order: 2;
 }
 
 .dashboard-week-day:hover {
 	background: var(--admin-header-bg);
+	border-color: var(--admin-border-strong);
 }
 
 .dashboard-week-day:hover::before {
 	background: var(--admin-accent);
+	opacity: 0.85;
 }
 
 .dashboard-week-day span {
@@ -377,13 +390,14 @@
 
 .dashboard-week-day.is-today {
 	border-color: var(--admin-border-strong);
-	background: var(--admin-surface);
+	background: var(--admin-accent-soft);
 	box-shadow: none;
 }
 
 .dashboard-week-day.is-today::before {
-	height: 38px;
+	height: 48px;
 	background: var(--admin-primary);
+	opacity: 1;
 }
 
 .dashboard-week-day.is-today span {
@@ -412,20 +426,42 @@
 }
 
 .dashboard-operations-details > summary {
-	display: inline-flex;
+	display: flex;
 	align-items: center;
-	gap: 8px;
-	padding: 8px 16px;
+	justify-content: space-between;
+	gap: 12px;
+	width: 100%;
+	padding: 12px 18px;
 	border: 1px solid var(--admin-border);
-	border-radius: var(--admin-radius-control);
+	border-radius: var(--admin-radius-card);
 	background: var(--admin-surface);
 	color: var(--admin-ink);
 	font-size: var(--admin-fs-control);
 	font-weight: var(--admin-w-strong);
 	cursor: pointer;
-	box-shadow: var(--admin-shadow-card);
-	transition: all 0.15s ease;
+	box-shadow: none;
+	list-style: none;
+	transition: background-color var(--admin-transition-fast), border-color var(--admin-transition-fast), color var(--admin-transition-fast);
 	user-select: none;
+}
+
+.dashboard-operations-details > summary::-webkit-details-marker {
+	display: none;
+}
+
+.dashboard-operations-details > summary::after {
+	content: "";
+	width: 7px;
+	height: 7px;
+	border-right: 1.5px solid var(--admin-ink-3);
+	border-bottom: 1.5px solid var(--admin-ink-3);
+	transform: rotate(45deg);
+	transition: transform var(--admin-transition-fast), border-color var(--admin-transition-fast);
+}
+
+.dashboard-operations-details[open] > summary::after {
+	transform: rotate(225deg);
+	border-color: var(--admin-primary);
 }
 
 .dashboard-operations-details > summary:hover {
@@ -729,6 +765,7 @@
 	align-items: center;
 	gap: 2px;
 	padding: 2px;
+	border: 1px solid var(--admin-border);
 	background: var(--admin-bg);
 	border-radius: var(--admin-radius-control);
 	margin-bottom: 16px;
@@ -1028,6 +1065,12 @@
 		height: 44px;
 		min-height: 44px;
 	}
+
+	.admin-v3 .dashboard-snapshot-form button,
+	.admin-v3 .dashboard-snapshot-form .admin-btn.outline {
+		min-height: 44px;
+		padding: 0 12px;
+	}
 }
 
 @media (max-width: 900px) {
@@ -1068,7 +1111,10 @@
 	}
 
 	.dashboard-current-service {
-		margin: 0 0 24px;
+		margin: 0 0 18px;
+		padding: 0 0 16px;
+		border-right: 0;
+		border-bottom: 1px solid var(--admin-border);
 	}
 
 	.admin-v3 .dashboard-current-metrics {
@@ -1119,12 +1165,12 @@
 	}
 
 	.dashboard-triage-list li + li {
-		border-top: 1px solid var(--admin-border);
+		border-top: 0;
 		border-left: 0;
 	}
 
 	.dashboard-triage-list a {
-		padding: 10px 2px;
+		padding: 12px 14px;
 	}
 
 	.dashboard-cards {
@@ -1549,13 +1595,72 @@
 	display: none;
 }
 
+@media (max-width: 1024px) {
+	.admin-list-toolbar-search,
+	.table-toolbar-unified .admin-list-toolbar-search {
+		height: auto;
+		min-height: 44px;
+	}
+
+	.admin-list-toolbar-search button[type="submit"],
+	.table-toolbar-unified .admin-list-toolbar-search button[type="submit"] {
+		min-width: 48px;
+		min-height: 44px;
+		padding: 0 12px;
+	}
+
+	.table-toolbar-unified .status-filter a,
+	.table-toolbar-unified .date-presets a {
+		min-width: 44px;
+		min-height: 44px;
+		justify-content: center;
+		white-space: nowrap;
+	}
+}
+
 /* compact: 필터·보기 설정을 시트로 접는다. JS가 있을 때만(has-js) 트리거를 노출하고 시트를 접어
    direct control을 5개 이하로 유지한다. no-JS(has-js 미부착)는 시트 내용이 인라인으로 남는다. */
 @media (max-width: 768px) {
-	.admin-v3.has-js .admin-toolbar-sheet-trigger {
+	.table-toolbar-unified {
+		gap: 8px;
+		padding: 10px;
+	}
+
+	.table-toolbar-unified .admin-list-toolbar-search {
+		flex: 1 1 100%;
+	}
+
+	.table-toolbar-unified .admin-list-toolbar-search input[type="search"] {
+		min-width: 0;
+		flex: 1;
+	}
+
+	.table-toolbar-unified select {
+		flex: 1 1 calc(50% - 4px);
+		min-height: 44px;
+		height: 44px;
+	}
+
+	.admin-v3 .table-toolbar-unified .status-filter,
+	.admin-v3 .table-toolbar-unified .date-presets {
+		width: 100%;
+		flex-wrap: nowrap;
+		max-width: 100%;
+		overflow-x: auto;
+		scrollbar-width: none;
+	}
+
+	.table-toolbar-unified .admin-toolbar-filter-trigger {
+		margin-left: 0;
+	}
+
+	.admin-v3.has-js .admin-toolbar-sheet-trigger,
+	.admin-v3.has-js .table-toolbar-unified .admin-toolbar-sheet-trigger {
 		display: inline-flex;
-		min-height: 32px;
+		min-width: 44px;
+		min-height: 44px;
 		align-items: center;
+		justify-content: center;
 		padding: 0 12px;
 		border: 1px solid var(--admin-border);
 		border-radius: var(--admin-radius-control);

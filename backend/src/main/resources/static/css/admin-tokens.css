@@ -131,6 +131,8 @@
 	--admin-warn-ink: var(--es-status-warning-content);
 	--admin-topbar-height: 56px;
 	--admin-z-overlay: 40;
+	--admin-z-toast: 95;
+	--admin-backdrop: color-mix(in srgb, var(--es-brand-950) 42%, transparent);
 	--admin-transition-fast: 140ms cubic-bezier(0.2, 0.8, 0.2, 1);
 	--admin-transition-base: 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }

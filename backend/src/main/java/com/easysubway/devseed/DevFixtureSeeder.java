@@ -58,9 +58,9 @@ public class DevFixtureSeeder implements ApplicationRunner {
 
 	private static final Logger log = LoggerFactory.getLogger(DevFixtureSeeder.class);
 
-	// FacilityReportControllerTest의 VALID_PNG_BASE64(golden fixture)와 동일한 1×1 PNG.
+	// 로컬/dev 시각화용 96×72 결정적 시설 안내 샘플 PNG (261B, 외부 네트워크·AWT 미사용).
 	private static final String SEED_PHOTO_PNG_BASE64 =
-		"iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/p9sAAAAASUVORK5CYII=";
+		"iVBORw0KGgoAAAANSUhEUgAAAGAAAABICAIAAACGBWc0AAAAzElEQVR4nO3ZTQrCMBCA0ZyyK2/QG3kaD+DKIxTcixsVKq1QKK0/qYjoEB58A1kEAo/ZJW13rTKl2xyOJz0NECBAgAAFDhAgQIAABe77QKt6EyFAgIoHavbX3wdo1rpKgF7STAOU05kaAQL0kc5oBKjEDTpfuvcbPhLydwAtAD0ajW8BumcaDoAWAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIEKBQQP8NEKBSgQoLECBAgAAFDhAgQIACAClTDy1gqz9E8+8/AAAAAElFTkSuQmCC";
 
 	private static final int METRIC_TREND_DAYS = 30;
 	private static final String SEED_STATION_ID = "station-sadang";

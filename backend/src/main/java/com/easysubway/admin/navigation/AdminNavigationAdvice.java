@@ -1,5 +1,6 @@
 package com.easysubway.admin.navigation;
 
+import jakarta.servlet.http.HttpServletRequest;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.EnumMap;
@@ -15,6 +16,17 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 
 @ControllerAdvice
 class AdminNavigationAdvice {
+
+	private static final AdminLocation DEFAULT_LOCATION = new AdminLocation(
+		AdminWorkspace.OVERVIEW.id(),
+		AdminWorkspace.OVERVIEW.displayName(),
+		AdminProgram.DASHBOARD.label()
+	);
+
+	private static final List<ProgramPrefix> PROGRAM_PREFIXES_DESC = Arrays.stream(AdminProgram.values())
+		.map(program -> new ProgramPrefix(prefixOf(program.path()), program))
+		.sorted(Comparator.comparingInt((ProgramPrefix entry) -> entry.prefix().length()).reversed())
+		.toList();
 
 	private final Environment environment;
 
@@ -48,6 +60,74 @@ class AdminNavigationAdvice {
 				grouped.get(workspace)
 			))
 			.toList();
+	}
+
+	@ModelAttribute("adminLocation")
+	AdminLocation adminLocation(HttpServletRequest request) {
+		if (request == null) {
+			return DEFAULT_LOCATION;
+		}
+		String uri = request.getRequestURI();
+		if (uri == null || uri.isBlank()) {
+			return DEFAULT_LOCATION;
+		}
+		String contextPath = request.getContextPath();
+		if (contextPath != null && !contextPath.isEmpty() && uri.startsWith(contextPath)) {
+			uri = uri.substring(contextPath.length());
+		}
+		return resolveLocation(uri);
+	}
+
+	static AdminLocation resolveLocation(String path) {
+		if (path == null || path.isBlank()) {
+			return DEFAULT_LOCATION;
+		}
+		if (path.equals("/admin/reports/elevator-status") || path.startsWith("/admin/reports/elevator-status/")) {
+			return new AdminLocation(
+				AdminWorkspace.ACCESSIBILITY_DATA.id(),
+				AdminWorkspace.ACCESSIBILITY_DATA.displayName(),
+				"승강기 가동 상태 확인"
+			);
+		}
+		if (path.equals("/admin/search") || path.startsWith("/admin/search/")) {
+			return new AdminLocation("console", "콘솔", "통합 검색");
+		}
+		if (path.equals("/admin/alerts") || path.startsWith("/admin/alerts/")) {
+			return new AdminLocation(AdminWorkspace.OPERATIONS.id(), AdminWorkspace.OPERATIONS.displayName(), "알림 센터");
+		}
+		if (path.equals("/admin/error") || path.startsWith("/admin/error/")) {
+			return new AdminLocation(AdminWorkspace.SYSTEM_AUDIT.id(), AdminWorkspace.SYSTEM_AUDIT.displayName(), "요청 오류");
+		}
+		for (ProgramPrefix entry : PROGRAM_PREFIXES_DESC) {
+			String prefix = entry.prefix();
+			if (path.equals(prefix) || path.startsWith(prefix + "/")) {
+				AdminProgram program = entry.program();
+				String programLabel = program.label();
+				if (!path.equals(program.path()) && path.endsWith("/page")) {
+					programLabel = switch (program) {
+						case STATIONS -> "역 상세";
+						case REPORTS -> "제보 상세";
+						case FIELD -> "현장 확인 상세";
+						case DATAPACK_CANDIDATES -> "후보 팩 상세";
+						case DATAPACK_RELEASE_REQUESTS -> "릴리스 요청 상세";
+						default -> program.label();
+					};
+				}
+				return new AdminLocation(
+					program.workspace().id(),
+					program.workspace().displayName(),
+					programLabel
+				);
+			}
+		}
+		return DEFAULT_LOCATION;
+	}
+
+	private static String prefixOf(String programPath) {
+		if (programPath.endsWith("/page")) {
+			return programPath.substring(0, programPath.length() - "/page".length());
+		}
+		return programPath;
 	}
 
 	@ModelAttribute("adminShell")
@@ -126,5 +206,15 @@ class AdminNavigationAdvice {
 		String revision,
 		String masterDataVersion
 	) {
+	}
+
+	record AdminLocation(
+		String workspaceId,
+		String workspaceLabel,
+		String programLabel
+	) {
+	}
+
+	private record ProgramPrefix(String prefix, AdminProgram program) {
 	}
 }

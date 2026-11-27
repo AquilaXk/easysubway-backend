@@ -13,6 +13,14 @@
 // app.js는 defer라 이 시점에 document.body가 존재한다.
 document.body.classList.add('has-js');
 
+// 토스트 라이브 영역을 .admin-shell 밖(body 직속)으로 승격해 드로어·커맨드 팔레트 inert 차단을 피한다.
+(function promoteToastRegions() {
+	var regions = document.querySelectorAll('.admin-shell .toast-region');
+	for (var i = 0; i < regions.length; i += 1) {
+		document.body.appendChild(regions[i]);
+	}
+})();
+
 // 오버레이 포커스 트랩(#2416): 드로어·커맨드 팔레트·알림 패널이 Tab/Shift+Tab을 순환하고
 // 닫을 때 트리거로 포커스를 복원한다. CSP 빌드 Alpine은 표현식을 쓰지 않으므로 공유 헬퍼로 둔다.
 function adminFocusableElements(root) {
@@ -396,7 +404,8 @@ document.addEventListener('alpine:init', function () {
 			show: function () {
 				this.returnFocus = document.activeElement;
 				this.open = true;
-				adminSetInert(['.admin-main', '.admin-nav-scroll', '.admin-brand'], true);
+				document.body.classList.add('has-command-palette-open');
+				adminSetInert(['.admin-main', '.admin-nav-scroll', '.admin-brand', '.command-palette-trigger'], true);
 				var self = this;
 				this.$nextTick(function () {
 					var input = self.$refs.input;
@@ -412,7 +421,8 @@ document.addEventListener('alpine:init', function () {
 					return;
 				}
 				this.open = false;
-				adminSetInert(['.admin-main', '.admin-nav-scroll', '.admin-brand'], false);
+				document.body.classList.remove('has-command-palette-open');
+				adminSetInert(['.admin-main', '.admin-nav-scroll', '.admin-brand', '.command-palette-trigger'], false);
 				adminReturnFocus(this, this.$refs.trigger);
 			},
 			trapFocusKey: function (event) {
@@ -422,9 +432,13 @@ document.addEventListener('alpine:init', function () {
 				var panel = this.$root.querySelector('.command-palette-panel');
 				adminTrapTabKey(event, panel || this.$root);
 			},
-			// 입력에서 아래 방향키 → 첫 결과 링크로 포커스 이동.
+			navigableLinks: function () {
+				var selector = this.showEmptyHint ? '.command-palette-quick a' : '#palette-results a';
+				return Array.prototype.slice.call(this.$root.querySelectorAll(selector));
+			},
+			// 입력에서 아래 방향키 → 첫 결과 또는 바로가기 링크로 포커스 이동.
 			focusResults: function () {
-				var first = this.$root.querySelector('#palette-results a');
+				var first = this.navigableLinks()[0];
 				if (first) {
 					first.focus();
 				}
@@ -437,7 +451,7 @@ document.addEventListener('alpine:init', function () {
 				this.moveFocus(event, -1);
 			},
 			moveFocus: function (event, delta) {
-				var links = Array.prototype.slice.call(this.$root.querySelectorAll('#palette-results a'));
+				var links = this.navigableLinks();
 				var index = links.indexOf(event.target);
 				var next = links[index + delta];
 				if (next) {

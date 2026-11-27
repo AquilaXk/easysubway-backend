@@ -45,10 +45,27 @@
 					       x-on:keydown.arrow-down.prevent="focusResults">
 					<button type="submit" class="outline">검색</button>
 				</form>
-				<p class="command-palette-hint" x-show="showEmptyHint">메뉴 이름, 역명, 노선, 제보 ID를 입력해 빠르게 이동하세요.</p>
-				<div id="palette-results" class="command-palette-results"
+				<div class="command-palette-body"
 				     x-on:keydown.arrow-down.prevent="moveDown"
-				     x-on:keydown.arrow-up.prevent="moveUp"></div>
+				     x-on:keydown.arrow-up.prevent="moveUp">
+					<div class="command-palette-hint-group" x-show="showEmptyHint">
+						<p class="command-palette-hint">메뉴 이름, 역명, 노선, 제보 ID를 입력해 빠르게 이동하세요.</p>
+						<div class="command-palette-quick-section" th:if="${adminProgramIds != null}">
+							<span class="command-palette-quick-label">바로 가기</span>
+							<div class="command-palette-quick" role="list">
+								<a role="listitem" th:if="${adminProgramIds.contains('a-dashboard')}" th:href="@{/admin/dashboard/page}">통합 대시보드</a>
+								<a role="listitem" th:if="${adminProgramIds.contains('a-reports')}" th:href="@{/admin/reports/page}">제보 확인 대기열</a>
+								<a role="listitem" th:if="${adminProgramIds.contains('a-stations')}" th:href="@{/admin/stations/page}">역 목록</a>
+								<a role="listitem" th:if="${adminProgramIds.contains('a-datapack-facility-evidence')}" th:href="@{/admin/datapack/facility-evidence/page}">시설 근거 검토</a>
+								<a role="listitem" th:if="${adminProgramIds.contains('a-datapack-pipeline')}" th:href="@{/admin/datapack/pipeline/page}">파이프라인 개요</a>
+								<a role="listitem" th:if="${adminProgramIds.contains('a-incidents')}" th:href="@{/admin/incidents/page}">장애관리</a>
+								<a role="listitem" th:if="${adminProgramIds.contains('a-batches')}" th:href="@{/admin/batches/page}">배치 운영</a>
+								<a role="listitem" th:if="${adminProgramIds.contains('a-audits')}" th:href="@{/admin/audits/page}">관리자 감사</a>
+							</div>
+						</div>
+					</div>
+					<div id="palette-results" class="command-palette-results"></div>
+				</div>
 				<div class="command-palette-footer" aria-hidden="true">
 					<div class="command-palette-shortcuts">
 						<span><kbd>↑</kbd><kbd>↓</kbd> 이동</span>
@@ -132,9 +149,11 @@
 			<span class="admin-topbar-sep" aria-hidden="true">/</span>
 			<span class="admin-topbar-scope">통합 관리자</span>
 			<div class="admin-topbar-location">
-				<span class="admin-topbar-crumb-parent">쉬운 지하철</span>
+				<span class="admin-topbar-crumb-parent"
+				      th:text="${adminLocation != null ? adminLocation.workspaceLabel() : '개요'}">개요</span>
 				<span class="admin-topbar-crumb-sep" aria-hidden="true">/</span>
-				<span class="admin-topbar-crumb-current" th:text="${adminPageTitle != null ? adminPageTitle : (pageTitle != null ? pageTitle : '운영 현황')}">운영 현황</span>
+				<span class="admin-topbar-crumb-current"
+				      th:text="${adminPageTitle != null ? adminPageTitle : (pageTitle != null ? pageTitle : (adminLocation != null ? adminLocation.programLabel() : '통합 대시보드'))}">통합 대시보드</span>
 			</div>
 			<span class="admin-env-badge"
 			      th:classappend="${' is-' + (adminShell != null ? adminShell.environmentTone : 'development')}"
