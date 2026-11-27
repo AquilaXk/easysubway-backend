@@ -11,7 +11,13 @@
   빈 상태가 재사용한다.
   사용: <div th:replace="~{operator/fragments/empty-state :: panel('최근 실행 기록이 없습니다.', '실행되면 여기에 표시됩니다.')}"></div>
 -->
-<div th:fragment="panel(message, hint)" class="empty-state">
+<div th:fragment="panel(message, hint)" class="empty-state" data-blankslate="primer">
+	<span class="empty-state-badge blankslate-icon" aria-hidden="true">
+		<svg class="empty-state-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+			<path d="M4 7.5A2.5 2.5 0 0 1 6.5 5h11A2.5 2.5 0 0 1 20 7.5v9A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5v-9Z"/>
+			<path d="M4 13h4.25a1.5 1.5 0 0 1 1.34.83l.32.64a1.5 1.5 0 0 0 1.34.83h1.5a1.5 1.5 0 0 0 1.34-.83l.32-.64A1.5 1.5 0 0 1 15.75 13H20"/>
+		</svg>
+	</span>
 	<p class="empty-state-message" th:text="${message}">표시할 항목이 없습니다.</p>
 	<p class="empty-state-hint" th:if="${hint != null and !hint.isEmpty()}" th:text="${hint}">다음 행동 안내</p>
 </div>

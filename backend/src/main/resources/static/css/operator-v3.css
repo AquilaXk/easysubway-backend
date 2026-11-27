@@ -1,4 +1,11 @@
 @import url("/css/admin-tokens.css");
+
+/* === Operator Portal UI Stylesheet (Tabler / Primer MIT Patterns Adapted to --admin-* Tokens) ===
+ * 3-step OSS evaluation:
+ * 1) Standalone CSS bundles use Sass/raw hex tokens incompatible with AdminDesignGuardTest / OperatorUiV4ContractTest.
+ * 2) No UI table/blankslate primitives exist in vendor/ (SRI-locked to htmx, alpinejs-csp, chartjs).
+ * 3) Ported Tabler (.card-table, .empty) & Primer (.blankslate, .Subhead) patterns via --admin-* semantic tokens.
+ */
 /*
  * operator-v3.css — operator 콘솔 전용 스타일. V6-04(#2276)에서 admin CSS가 4책임(foundation/shell/
  * components/data)으로 분리됐지만, operator는 그중 어떤 레이어도 공유하지 않고 token 레이어(admin-tokens.css)
@@ -50,13 +57,57 @@ input:focus-visible {
 	display: flex;
 	flex-direction: column;
 	gap: 18px;
+	position: sticky;
+	top: 0;
+	height: 100vh;
+	border-right: 1px solid var(--admin-border);
 }
 
-.desktop-brand,
-.desktop-user {
+.desktop-brand {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+}
+
+.desktop-brand-lockup {
 	display: flex;
 	align-items: center;
 	gap: 11px;
+	min-width: 0;
+}
+
+.desktop-brand-icon {
+	border-radius: var(--admin-radius-control);
+	flex-shrink: 0;
+}
+
+.operator-nav-toggle {
+	display: none;
+	align-items: center;
+	justify-content: center;
+	width: 44px;
+	height: 44px;
+	border: 1px solid var(--admin-border);
+	border-radius: var(--admin-radius-control);
+	background: var(--admin-surface);
+	color: var(--admin-ink);
+	cursor: pointer;
+	flex-shrink: 0;
+}
+
+.desktop-user {
+	display: flex;
+	flex-direction: column;
+	align-items: stretch;
+	gap: 10px;
+}
+
+.desktop-user-info {
+	display: flex;
+	align-items: center;
+	gap: 11px;
+	min-width: 0;
 }
 
 .desktop-brand strong,
@@ -80,6 +131,13 @@ input:focus-visible {
 	display: flex;
 	flex-direction: column;
 	gap: 4px;
+	flex: 1;
+	overflow-y: auto;
+}
+
+.nav-link-icon {
+	flex-shrink: 0;
+	opacity: 0.82;
 }
 
 .nav-group {
@@ -132,6 +190,40 @@ input:focus-visible {
 	padding-top: 14px;
 }
 
+.operator-logout-form {
+	margin: 0;
+}
+
+.operator-logout-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 100%;
+	min-height: 36px;
+	padding: 6px 12px;
+	border: 1px solid var(--admin-border);
+	border-radius: var(--admin-radius-control);
+	background: var(--admin-surface);
+	color: var(--admin-ink-2);
+	font-size: 12px;
+	font-weight: var(--admin-w-strong);
+	text-decoration: none;
+	cursor: pointer;
+	line-height: 1.2;
+	transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.operator-logout-btn:hover {
+	background: var(--admin-surface-2);
+	border-color: var(--admin-border-strong);
+	color: var(--admin-ink);
+}
+
+.operator-logout-btn:focus-visible {
+	outline: 3px solid var(--admin-focus);
+	outline-offset: 1px;
+}
+
 .avatar {
 	width: 35px;
 	height: 35px;
@@ -142,35 +234,6 @@ input:focus-visible {
 	color: var(--admin-ink);
 	font-size: 11px;
 	font-weight: var(--admin-w-strong);
-}
-
-.operator-logout-btn {
-	display: inline-flex;
-	align-items: center;
-	text-decoration: none;
-	background: transparent;
-	border: 1px solid var(--admin-border);
-	border-radius: var(--admin-radius-control);
-	color: var(--admin-ink-2);
-	font-size: var(--admin-fs-meta);
-	font-weight: var(--admin-w-strong);
-	padding: 4px 8px;
-	cursor: pointer;
-	line-height: 1.2;
-}
-
-.operator-logout-form {
-	margin: 0 0 0 auto;
-}
-
-.operator-logout-btn:hover {
-	color: var(--admin-ink);
-	border-color: var(--admin-border-strong);
-}
-
-.operator-logout-btn:focus-visible {
-	outline: 3px solid var(--admin-focus);
-	outline-offset: 1px;
 }
 
 .desktop-workspace {
@@ -303,13 +366,18 @@ input:focus-visible {
 
 .desktop-grid-2 {
 	display: grid;
-	grid-template-columns: 1fr 1fr;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
 	gap: 12px;
+}
+
+.desktop-grid-2 > * {
+	min-width: 0;
 }
 
 /* #2282 V6-10: panel은 더 이상 가로 overflow를 소유하지 않는다. 표는 operator-table-scroll
    wrapper만 소유한다(admin #2071과 동일 원칙 — 이중 scroll container 금지). */
 .panel {
+	min-width: 0;
 	border: 1px solid var(--admin-border);
 	border-radius: var(--admin-radius-card);
 	background: var(--admin-surface);
@@ -607,6 +675,7 @@ input:focus-visible {
 .data-table th[aria-sort] a {
 	color: var(--admin-ink);
 	text-decoration: underline;
+	text-decoration-color: var(--admin-border-strong);
 	text-underline-offset: 3px;
 }
 
@@ -637,10 +706,121 @@ input:focus-visible {
 }
 
 .chart-data summary {
+	display: inline-flex;
+	align-items: center;
+	min-height: 32px;
+	padding: 4px 12px;
+	margin-bottom: 10px;
+	border: 1px solid var(--admin-border);
+	border-radius: var(--admin-radius-control);
+	background: var(--admin-surface-2);
 	cursor: pointer;
 	color: var(--admin-ink-2);
 	font-size: 12px;
 	font-weight: var(--admin-w-strong);
+}
+
+.chart-data summary:hover {
+	border-color: var(--admin-border-strong);
+	color: var(--admin-ink);
+}
+
+/* Metric summary split for single-KPI reports (prevents 1150px empty full-width bar) */
+.metric-summary-split {
+	display: grid;
+	grid-template-columns: minmax(220px, 280px) minmax(0, 1fr);
+	gap: 14px;
+	align-items: stretch;
+	margin-bottom: 14px;
+}
+
+.metric-meta-card {
+	border: 1px solid var(--admin-border);
+	border-radius: var(--admin-radius-card);
+	background: var(--admin-surface);
+	box-shadow: var(--admin-shadow-card);
+	padding: 16px 20px;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	gap: 10px;
+}
+
+.metric-meta-title {
+	margin: 0;
+	font-size: 12px;
+	font-weight: var(--admin-w-strong);
+	color: var(--admin-ink-3);
+}
+
+.metric-spec-list {
+	margin: 0;
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 12px;
+}
+
+.metric-spec-list > div {
+	display: flex;
+	flex-direction: column;
+	gap: 3px;
+}
+
+.metric-spec-list dt {
+	font-size: 11px;
+	color: var(--admin-ink-3);
+}
+
+.metric-spec-list dd {
+	margin: 0;
+	font-size: 14px;
+	font-weight: var(--admin-w-strong);
+	color: var(--admin-ink);
+}
+
+/* Primer Blankslate pattern for operator empty states */
+.empty-state[data-blankslate="primer"] {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	text-align: center;
+	gap: 6px;
+	padding: 24px 16px;
+}
+
+.empty-state-badge.blankslate-icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 38px;
+	height: 38px;
+	border: 1px solid var(--admin-border);
+	border-radius: var(--admin-radius-badge);
+	background: var(--admin-surface-2);
+	color: var(--admin-ink-3);
+	margin-bottom: 2px;
+}
+
+.empty-state-svg {
+	width: 18px;
+	height: 18px;
+}
+
+/* Tabler Card-Table flush pattern for report tables inside panels */
+.panel .operator-table-scroll > table,
+.panel .data-table {
+	border: 0;
+	border-radius: 0;
+	box-shadow: none;
+}
+
+.data-table th {
+	border-bottom-color: var(--admin-border);
+}
+
+.data-table td,
+.data-table th {
+	font-variant-numeric: tabular-nums;
 }
 
 .login-screen {
@@ -652,12 +832,21 @@ input:focus-visible {
 }
 
 .login-card {
-	width: min(390px, 100%);
+	width: min(410px, 100%);
 	border: 1px solid var(--admin-border);
 	border-radius: var(--admin-radius-card);
 	background: var(--admin-surface);
 	padding: 32px;
 	box-shadow: var(--admin-shadow-card);
+}
+
+.login-brand {
+	justify-content: flex-start;
+	gap: 12px;
+}
+
+.login-brand-icon {
+	border-radius: var(--admin-radius-control);
 }
 
 .login-card .desktop-brand strong {
@@ -669,13 +858,14 @@ input:focus-visible {
 }
 
 .login-card h1 {
-	margin: 24px 0 6px;
+	margin: 22px 0 6px;
 	font-size: 22px;
 	font-weight: var(--admin-w-title);
 	letter-spacing: -.02em;
 }
 
-.login-card p {
+.login-subtitle,
+.login-card > p {
 	margin: 0 0 20px;
 	color: var(--admin-ink-2);
 	font-size: 13px;
@@ -684,7 +874,7 @@ input:focus-visible {
 }
 
 .login-field {
-	margin-bottom: 12px;
+	margin-bottom: 14px;
 }
 
 .login-field label {
@@ -694,12 +884,29 @@ input:focus-visible {
 	font-weight: var(--admin-w-strong);
 }
 
+.login-input-wrap {
+	position: relative;
+	display: flex;
+	align-items: center;
+}
+
+.login-input-icon {
+	position: absolute;
+	left: 12px;
+	color: var(--admin-ink-3);
+	pointer-events: none;
+}
+
 .login-field input {
 	width: 100%;
 	height: 44px;
 	border: 1px solid var(--admin-border);
 	border-radius: var(--admin-radius-control);
 	padding: 0 12px;
+}
+
+.login-input-wrap input {
+	padding-left: 38px;
 }
 
 /* 포커스 시에만 액센트 테두리 — 기본 테두리는 무채색(admin #1982와 동일 원칙) */
@@ -747,28 +954,90 @@ input:focus-visible {
 	color: var(--admin-ink);
 }
 
+.login-footer {
+	margin-top: 18px;
+	padding-top: 14px;
+	border-top: 1px solid var(--admin-border);
+}
+
+.login-security-notice {
+	margin: 0;
+	font-size: 12px;
+	line-height: 1.5;
+	color: var(--admin-ink-3);
+}
+
 @media (max-width: 980px) {
 	.desktop-frame {
 		grid-template-columns: 1fr;
 	}
 
 	.desktop-sidebar {
-		position: static;
+		position: relative;
+		height: auto;
+		border-right: 0;
+		border-bottom: 1px solid var(--admin-border);
+		padding: 12px 14px;
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		align-items: center;
+		gap: 8px 10px;
+	}
+
+	.desktop-brand {
+		grid-column: 1;
+		grid-row: 1;
+		min-width: 0;
+	}
+
+	.operator-nav-toggle {
+		display: inline-flex;
+	}
+
+	.desktop-user {
+		grid-column: 2;
+		grid-row: 1;
+		margin-top: 0;
+		border-top: 0;
+		padding-top: 0;
+		flex-direction: row;
+		align-items: center;
+	}
+
+	.desktop-user-info {
+		display: none;
+	}
+
+	.operator-logout-btn {
+		width: auto;
+		min-height: 44px;
+		padding: 0 12px;
 	}
 
 	.desktop-nav {
-		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
+		grid-column: 1 / -1;
+		grid-row: 2;
+		padding-top: 8px;
+		border-top: 1px solid var(--admin-border);
 	}
 
-	.nav-group,
-	.desktop-user {
+	.has-js .desktop-nav {
+		display: none;
+	}
+
+	.has-js .desktop-nav.is-open {
+		display: flex;
+	}
+
+	.nav-group {
 		display: none;
 	}
 
 	.metric-grid,
+	.metric-summary-split,
+	.metric-spec-list,
 	.desktop-grid-2 {
-		grid-template-columns: 1fr;
+		grid-template-columns: minmax(0, 1fr);
 	}
 
 	.page-head,

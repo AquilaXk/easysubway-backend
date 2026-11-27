@@ -27,12 +27,19 @@
 				<span th:text="|총 ${report.totalRepeatedFacilityCount}개 시설이 반복 고장으로 집계되었습니다.|">총 0개 시설</span>
 			</div>
 
-			<div class="metric-grid" aria-label="반복 고장 시설 통계 요약">
+			<div class="metric-summary-split" aria-label="반복 고장 시설 통계 요약">
 				<div class="metric"><span>반복 제보 시설</span><strong th:text="${report.totalRepeatedFacilityCount}">0</strong></div>
+				<div class="metric-meta-card">
+					<p class="metric-meta-title">운영·집계 기준 안내</p>
+					<dl class="metric-spec-list">
+						<div><dt>운영 상태</dt><dd>읽기 전용</dd></div>
+						<div><dt>판정 기준</dt><dd>2건 이상</dd></div>
+						<div><dt>조치 연결</dt><dd>관리자 요청</dd></div>
+					</dl>
+				</div>
 			</div>
-			<!-- 위계 정리(#2349 PR⑩e finding 21): 운영 상태·판정 기준·조치 연결은 지표가 아니라 이 리포트의
-			     고정 운영 정보라 지표 카드와 동급으로 두지 않고 설명 캡션으로 강등한다. -->
-			<p class="source-note">운영 상태: 읽기 전용 · 판정 기준: 2건+ · 조치 연결: 관리자 요청</p>
+			<!-- 위계 정리(#2349 PR⑩e finding 21): 운영 상태·판정 기준·조치 연결을 보조 메타 카드로 분리하고 source-note 계약을 유지한다. -->
+			<p class="source-note">동일 시설의 누적 제보 빈도를 우선순위별로 집계해 선제 정비 대상을 식별한다.</p>
 
 			<form class="table-toolbar" method="get" th:action="@{/operator/repeated-broken-facilities/page}" action="/operator/repeated-broken-facilities/page">
 				<label>
@@ -63,7 +70,7 @@
 					        role="img"
 					        aria-label="시설별 반복 신고 건수 차트"></canvas>
 				</div>
-				<details open class="chart-data">
+				<details class="chart-data">
 					<summary>차트 데이터 표</summary>
 					<div class="operator-table-scroll" tabindex="0" role="group"
 					     aria-label="가로로 스크롤 가능한 반복 신고 차트 데이터 표">

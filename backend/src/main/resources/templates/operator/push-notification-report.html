@@ -52,7 +52,7 @@
 					        role="img"
 					        aria-label="알림 발송 상태별 건수 차트"></canvas>
 				</div>
-				<details open class="chart-data">
+				<details class="chart-data">
 					<summary>차트 데이터 표</summary>
 					<div class="operator-table-scroll" tabindex="0" role="group"
 					     aria-label="가로로 스크롤 가능한 알림 발송 상태 차트 데이터 표">
@@ -115,7 +115,7 @@
 						푸시 발송 처리 중 오류가 발생했습니다. 관리자 점검이 필요합니다.
 					</div>
 					<div th:if="${report.latestFailureReason == null}"
-					     th:replace="~{operator/fragments/empty-state :: panel('최근 실패 없음', null)}"></div>
+					     th:replace="~{operator/fragments/empty-state :: panel('최근 실패 없음', '푸시 발송 실패 이력이 기록되면 최근 원인 코드를 표시한다.')}"></div>
 				</section>
 			</div>
 		</main>
