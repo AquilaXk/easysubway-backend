@@ -97,7 +97,7 @@
 					<details class="admin-promote-confirm">
 						<summary th:text="${'승격 승인 (' + channel.channel + ')'}">승격 승인</summary>
 						<p class="meta"
-						   th:text="${'대상 채널 ' + channel.channel + ' · 현재 후보 ' + channel.candidateId + '. 확인하면 승격 요청이 접수됩니다(게시 워크플로 자동 트리거는 #1694 범위).'}">영향</p>
+						   th:text="${'대상 채널 ' + channel.channel + ' · 현재 후보 ' + channel.candidateId + '. 확인하면 승격 요청이 접수됩니다.'}">영향</p>
 						<form class="admin-form" method="post" th:action="@{/admin/datapack/release-channels/{channel}/promote(channel=${channel.channel})}">
 						<input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
 						<input type="hidden" name="commandToken" th:value="${commandTokens.next()}">

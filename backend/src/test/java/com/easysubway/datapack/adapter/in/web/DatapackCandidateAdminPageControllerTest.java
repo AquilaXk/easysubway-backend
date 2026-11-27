@@ -82,7 +82,7 @@ class DatapackCandidateAdminPageControllerTest {
 			.contains("candidate-capital-1")
 			.contains("게이트 체크리스트")
 			.contains("매니페스트 서명")
-			.contains("원천 스냅샷 ids")
+			.contains("원천 스냅샷 ID")
 			.contains("snapshot-kric-20260629")
 			.contains("buildSpec")
 			.contains("증거 워크플로")

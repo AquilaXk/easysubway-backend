@@ -64,9 +64,12 @@ body.admin-v3 {
 	font-variant-numeric: tabular-nums;
 }
 
-.admin-v3 code,
-.admin-v3 kbd {
+.admin-v3 code {
 	overflow-wrap: anywhere;
+}
+
+.admin-v3 kbd {
+	white-space: nowrap;
 }
 
 @media (prefers-reduced-motion: reduce) {

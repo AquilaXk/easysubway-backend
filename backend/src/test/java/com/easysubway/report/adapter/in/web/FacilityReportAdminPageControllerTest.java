@@ -250,6 +250,7 @@ class FacilityReportAdminPageControllerTest {
 			.contains("elevator-notice.png")
 			.contains("/admin/reports/%s/photo/thumbnail".formatted(reportId))
 			.contains("/admin/datapack/manual-overrides/page")
+			.contains("수동 오버라이드 요청")
 			.contains("entityId=facility-sangnoksu-elevator-1")
 			.contains("reason=%EC%8B%A0%EA%B3%A0%20%EA%B2%80%EC%88%98%20%ED%9B%84%20%EC%9E%84%EC%8B%9C%20override")
 			.contains("evidenceUri=/admin/reports/%s/page".formatted(reportId))
@@ -308,7 +309,7 @@ class FacilityReportAdminPageControllerTest {
 		assertThat(html)
 			.contains("경로가 막힌 신고")
 			.contains("경로가 막혔어요")
-			.doesNotContain("manual override 요청")
+			.doesNotContain("수동 오버라이드 요청")
 			.doesNotContain("id=override-" + reportId);
 	}
 

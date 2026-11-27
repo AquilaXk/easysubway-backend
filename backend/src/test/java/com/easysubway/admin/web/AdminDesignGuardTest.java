@@ -1015,12 +1015,32 @@ class AdminDesignGuardTest {
 			.contains("promoteToastRegions")
 			.contains("htmx:afterSwap")
 			.contains("htmx:afterSettle")
+			.contains("admin-sidebar-close")
 			.contains("has-command-palette-open");
-		assertThat(read(CSS_FOUNDATION))
+		String foundation = read(CSS_FOUNDATION);
+		assertThat(foundation)
 			.contains("word-break: keep-all;")
-			.contains("overflow-wrap: break-word;");
-		assertThat(read(CSS_SHELL))
+			.contains("overflow-wrap: break-word;")
+			.contains(".admin-v3 kbd");
+		assertThat(rule(foundation, "\\n\\.admin-v3 kbd"))
+			.contains("white-space: nowrap;")
+			.doesNotContain("overflow-wrap: anywhere;");
+		assertThat(rule(foundation, "\\n\\.admin-v3 code"))
+			.contains("overflow-wrap: anywhere;");
+		String shell = read(CSS_SHELL);
+		assertThat(shell)
 			.contains(".has-command-palette-open .admin-sidebar");
+		assertThat(rule(shell, "\\n\\.admin-search-kbd"))
+			.contains("flex: none;")
+			.contains("white-space: nowrap;");
+		assertThat(read("backend/src/main/resources/templates/admin/datapack/release-channels/list.html"))
+			.doesNotContain("#1694");
+		assertThat(read("backend/src/main/resources/templates/admin/stations/detail.html"))
+			.doesNotContain("구조·동선 편집에서")
+			.doesNotContain("현장 확인 화면에서");
+		assertThat(read("backend/src/main/resources/templates/admin/reports/detail.html"))
+			.contains("수동 오버라이드 요청")
+			.doesNotContain("manual override 요청");
 	}
 
 	private static int count(Pattern pattern, String source) {

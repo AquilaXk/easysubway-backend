@@ -134,7 +134,8 @@
 		<div class="admin-topbar-context">
 			<!-- 모바일 off-canvas nav의 leading control. sidebar target·Esc·backdrop 계약은 유지한다. -->
 			<div class="admin-sidebar-nav-control" x-data="sidebarToggle"
-			     x-on:keydown.escape.window="close">
+			     x-on:keydown.escape.window="close"
+			     x-on:admin-sidebar-close.window="close">
 				<button type="button" class="admin-sidebar-toggle" x-on:click="toggle"
 				        x-bind:aria-expanded="ariaExpanded" aria-controls="admin-primary-nav"
 				        aria-label="주 메뉴 열기·닫기">

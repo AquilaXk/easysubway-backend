@@ -52,8 +52,8 @@
 			</dd>
 			<dt>시설</dt>
 			<dd th:text="${facilityLabel}">엘리베이터</dd>
-			<dt th:if="${report.correctionOverrideHref != null}">임시 override</dt>
-			<dd th:if="${report.correctionOverrideHref != null}"><a class="admin-btn outline" th:href="@{__${report.correctionOverrideHref}__}">manual override 요청</a></dd>
+			<dt th:if="${report.correctionOverrideHref != null}">임시 오버라이드</dt>
+			<dd th:if="${report.correctionOverrideHref != null}"><a class="admin-btn outline" th:href="@{__${report.correctionOverrideHref}__}">수동 오버라이드 요청</a></dd>
 			<dt>신고자</dt>
 			<dd th:text="${report.userId}">user-id</dd>
 			<dt>좌표</dt>

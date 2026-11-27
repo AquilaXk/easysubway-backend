@@ -350,7 +350,8 @@
 }
 
 .admin-topbar-search input[type="search"] {
-	width: 100%;
+	flex: 1 1 0%;
+	width: auto;
 	min-width: 0;
 	padding: 0;
 	border: 0;
@@ -416,6 +417,8 @@
 }
 
 .admin-search-kbd {
+	flex: none;
+	white-space: nowrap;
 	padding: 1px 6px;
 	border: 1px solid var(--admin-border-strong);
 	border-radius: 4px;
@@ -830,7 +833,7 @@
 		transform: translateX(0);
 	}
 
-	.has-js.has-command-palette-open:not(.sidebar-open) .admin-sidebar {
+	.has-js.has-command-palette-open .admin-sidebar {
 		transform: none;
 		visibility: hidden;
 		pointer-events: none;

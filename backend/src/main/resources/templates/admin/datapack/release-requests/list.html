@@ -23,7 +23,7 @@
 
 	<section class="admin-panel">
 		<h2>수동 dispatch 필요</h2>
-		<p>승인된 요청은 아래 명령의 경로 표시를 실제 evidence 파일로 바꾼 뒤 실행합니다. <strong>요청 행의 대상 채널에 맞는 명령을 사용합니다</strong> — <code>production-publish</code>는 <code>targetChannel=production</code>에서만 허용되고 다른 채널로 보내면 워크플로가 즉시 실패합니다.</p>
+		<p>승인된 요청은 아래 명령의 경로 표시를 실제 증거 파일로 바꾼 뒤 실행합니다. <strong>요청 행의 대상 채널에 맞는 명령을 사용합니다</strong> — <code>production-publish</code>는 <code>targetChannel=production</code>에서만 허용되고 다른 채널로 보내면 워크플로가 즉시 실패합니다.</p>
 		<h3>프로덕션 요청</h3>
 		<pre><code>gh workflow run datapack-release.yml \
   --ref main \
@@ -85,7 +85,7 @@
 			</thead>
 			<tbody>
 			<tr th:if="${requests.isEmpty()}">
-				<td colspan="10"><div th:replace="~{admin/fragments/empty-state :: panel('릴리스 요청이 없습니다.', '후보를 선택해 릴리스 요청을 생성해 보세요.')}"></div></td>
+				<td colspan="10"><div th:replace="~{admin/fragments/empty-state :: panel('릴리스 요청이 없습니다.', '위 릴리스 요청 생성 폼에서 후보를 선택해 요청을 생성하세요.')}"></div></td>
 			</tr>
 			<tr th:each="request : ${requests}">
 				<td th:text="${request.approvalId}">approval</td>

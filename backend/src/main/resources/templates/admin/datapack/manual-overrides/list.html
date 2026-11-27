@@ -169,7 +169,7 @@
 							<input type="hidden" name="idempotencyKey" th:value="${'manual-override-approve-' + row.id}">
 							<label>
 								<span class="sr-only">승인 사유</span>
-								<input name="reason" value="manual override reviewed" required>
+								<input name="reason" value="수동 오버라이드 검수 완료" required>
 							</label>
 							<button type="submit" class="primary">승인 저장</button>
 						</form>
@@ -179,7 +179,7 @@
 							<input type="hidden" name="idempotencyKey" th:value="${'manual-override-expire-' + row.id}">
 							<label>
 								<span class="sr-only">만료 사유</span>
-								<input name="reason" value="manual override expired" required>
+								<input name="reason" value="수동 오버라이드 만료 처리" required>
 							</label>
 							<details class="admin-action-confirm">
 								<summary class="danger">만료…</summary>

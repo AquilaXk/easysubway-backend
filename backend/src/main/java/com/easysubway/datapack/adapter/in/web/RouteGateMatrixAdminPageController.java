@@ -124,13 +124,13 @@ class RouteGateMatrixAdminPageController {
 			return row.blockerReason();
 		}
 		if (generated) {
-			return "generated connector";
+			return "생성 연결선";
 		}
 		return switch (row.verificationStatus()) {
-			case "UNKNOWN" -> "unknown edge";
-			case "STALE" -> "stale source";
-			case "MISSING" -> "missing edge";
-			default -> "strict route blocker";
+			case "UNKNOWN" -> "미확인 간선";
+			case "STALE" -> "오래된 원천";
+			case "MISSING" -> "누락 간선";
+			default -> "엄격 경로 차단 요인";
 		};
 	}
 

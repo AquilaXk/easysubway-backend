@@ -80,7 +80,7 @@
 				<td th:text="${row.edgeType}">ENTRY</td>
 				<td th:text="${row.verificationStatus}">VERIFIED</td>
 				<td th:text="${row.provenanceKind}">OFFICIAL_SOURCE</td>
-				<td th:insert="~{admin/fragments/missing-value :: value(${row.generatedConnector ? 'generated connector' : null}, '미상')}">—</td>
+				<td th:insert="~{admin/fragments/missing-value :: value(${row.generatedConnector ? '생성 연결선' : null}, '미상')}">—</td>
 				<td>
 					<span th:text="${row.sourceId}">source-id</span>
 					<span th:text="${row.sourceSnapshotId}">snapshot-id</span>

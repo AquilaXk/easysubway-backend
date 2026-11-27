@@ -422,7 +422,13 @@ document.addEventListener('alpine:init', function () {
 				}
 			},
 			show: function () {
-				this.returnFocus = document.activeElement;
+				var triggerEl = document.activeElement;
+				var sidebar = document.querySelector('.admin-sidebar');
+				if (document.body.classList.contains('sidebar-open') || (sidebar && triggerEl && sidebar.contains(triggerEl) && getComputedStyle(sidebar).position === 'fixed')) {
+					triggerEl = document.querySelector('.admin-sidebar-toggle') || triggerEl;
+				}
+				window.dispatchEvent(new CustomEvent('admin-sidebar-close'));
+				this.returnFocus = triggerEl;
 				this.open = true;
 				document.body.classList.add('has-command-palette-open');
 				adminSetInert(['.admin-main', '.admin-nav-scroll', '.admin-brand', '.command-palette-trigger'], true);

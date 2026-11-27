@@ -18,7 +18,7 @@
 	<header class="admin-page-head">
 		<div>
 			<h1 th:text="${candidate.id}">candidate-id</h1>
-			<p th:text="${'scope ' + candidate.scopeId + ' · ' + candidate.artifactKind + ' · ' + candidate.version}">scope</p>
+			<p th:text="${'범위 ' + candidate.scopeId + ' · ' + candidate.artifactKind + ' · ' + candidate.version}">범위</p>
 		</div>
 		<div class="admin-actions">
 			<a class="admin-btn plain" th:href="@{/admin/datapack/pipeline/page}">파이프라인 개요</a>
@@ -86,14 +86,14 @@
 				<button type="button" class="tiny-btn outline" x-data="copyField" x-on:click="copy"
 				        th:attr="data-copy-value=${candidate.manifestSha256}">복사</button>
 			</dd>
-			<dt>원천 스냅샷 세트 hash</dt>
+			<dt>원천 스냅샷 세트 해시</dt>
 			<dd>
 				<span class="sha-inline" th:title="${candidate.sourceSnapshotSetHash}"
 				      th:text="${candidate.sourceSnapshotSetHashShort()}">sha</span>
 				<button type="button" class="tiny-btn outline" x-data="copyField" x-on:click="copy"
 				        th:attr="data-copy-value=${candidate.sourceSnapshotSetHash}">복사</button>
 			</dd>
-			<dt>오버라이드 세트 hash</dt>
+			<dt>오버라이드 세트 해시</dt>
 			<dd>
 				<span class="sha-inline" th:title="${candidate.overrideSetHash}"
 				      th:text="${candidate.overrideSetHashShort()}">sha</span>
@@ -125,11 +125,11 @@
 		     aria-label="가로로 스크롤 가능한 데이터 표">
 		<table class="static-table">
 			<tbody>
-			<tr><th scope="row">원천 스냅샷 ids</th><td th:text="${candidateInput.sourceSnapshotIds}">snapshot ids</td></tr>
-			<tr><th scope="row">승인 별칭 원장 hash</th><td><span th:title="${candidateInput.approvedAliasLedgerHash}" th:text="${candidateInput.approvedAliasLedgerHashShort()}">sha</span></td></tr>
-			<tr><th scope="row">시설 근거 원장 hash</th><td><span th:title="${candidateInput.facilityEvidenceLedgerHash}" th:text="${candidateInput.facilityEvidenceLedgerHashShort()}">sha</span></td></tr>
-			<tr><th scope="row">경로 근거 원장 hash</th><td><span th:title="${candidateInput.routeEvidenceLedgerHash}" th:text="${candidateInput.routeEvidenceLedgerHashShort()}">sha</span></td></tr>
-			<tr><th scope="row">승인 오버라이드 세트 hash</th><td><span th:title="${candidateInput.approvedOverrideSetHash}" th:text="${candidateInput.approvedOverrideSetHashShort()}">sha</span></td></tr>
+			<tr><th scope="row">원천 스냅샷 ID</th><td th:text="${candidateInput.sourceSnapshotIds}">snapshot ids</td></tr>
+			<tr><th scope="row">승인 별칭 원장 해시</th><td><span th:title="${candidateInput.approvedAliasLedgerHash}" th:text="${candidateInput.approvedAliasLedgerHashShort()}">sha</span></td></tr>
+			<tr><th scope="row">시설 근거 원장 해시</th><td><span th:title="${candidateInput.facilityEvidenceLedgerHash}" th:text="${candidateInput.facilityEvidenceLedgerHashShort()}">sha</span></td></tr>
+			<tr><th scope="row">경로 근거 원장 해시</th><td><span th:title="${candidateInput.routeEvidenceLedgerHash}" th:text="${candidateInput.routeEvidenceLedgerHashShort()}">sha</span></td></tr>
+			<tr><th scope="row">승인 오버라이드 세트 해시</th><td><span th:title="${candidateInput.approvedOverrideSetHash}" th:text="${candidateInput.approvedOverrideSetHashShort()}">sha</span></td></tr>
 			</tbody>
 		</table>
 		</div>
@@ -142,7 +142,7 @@
 			<input type="hidden" name="commandToken" th:value="${commandTokens.next()}">
 			<input type="hidden" name="idempotencyKey" th:value="${'candidate-rerun-' + candidate.id}">
 			<label>사유
-				<input name="reason" value="candidate gates rerun requested" required>
+				<input name="reason" value="후보 게이트 재실행 요청" required>
 			</label>
 			<button type="submit" class="primary">게이트 재실행</button>
 		</form>

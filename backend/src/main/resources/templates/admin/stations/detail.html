@@ -134,7 +134,7 @@
 					</table>
 					</div>
 					<div th:if="${exits.isEmpty()}">
-						<div th:replace="~{admin/fragments/empty-state :: panel('등록된 출구가 없습니다.', '구조·동선 편집에서 출구를 추가하세요.')}"></div>
+						<div th:replace="~{admin/fragments/empty-state :: panel('등록된 출구가 없습니다.', '출구 정보가 등록되면 여기에 표시됩니다.')}"></div>
 					</div>
 				</section>
 
@@ -170,7 +170,7 @@
 					</table>
 					</div>
 					<div th:if="${facilities.isEmpty()}">
-						<div th:replace="~{admin/fragments/empty-state :: panel('등록된 접근성 시설이 없습니다.', '구조·동선 편집에서 시설을 추가하세요.')}"></div>
+						<div th:replace="~{admin/fragments/empty-state :: panel('등록된 접근성 시설이 없습니다.', '왼쪽 메뉴의 시설 등록·수정에서 새 시설을 등록할 수 있습니다.')}"></div>
 					</div>
 				</section>
 			</th:block>
@@ -221,7 +221,7 @@
 						<a class="admin-btn outline" th:href="@{${fieldVerificationHref}}">현장 확인 화면</a>
 					</div>
 					<div th:if="${fieldSession == null}">
-						<div th:replace="~{admin/fragments/empty-state :: panel('현장 확인 세션이 없습니다.', '현장 확인 화면에서 확인 일정을 등록하세요.')}"></div>
+						<div th:replace="~{admin/fragments/empty-state :: panel('현장 확인 세션이 없습니다.', '현장 확인 이력이 기록되면 여기에 표시됩니다.')}"></div>
 					</div>
 					<div th:if="${fieldSession != null}">
 						<div class="admin-table-scroll" tabindex="0" role="group"
@@ -295,7 +295,7 @@
 					</table>
 					</div>
 					<div th:if="${layoutSources.isEmpty()}">
-						<div th:replace="~{admin/fragments/empty-state :: panel('등록된 구조 자료가 없습니다.', '구조·동선 편집에서 자료를 추가하세요.')}"></div>
+						<div th:replace="~{admin/fragments/empty-state :: panel('등록된 구조 자료가 없습니다.', '구조 자료가 등록되면 여기에 표시됩니다.')}"></div>
 					</div>
 
 					<h3>동선 노드 / 간선</h3>
@@ -319,7 +319,7 @@
 					</table>
 					</div>
 					<div th:if="${routeNodes.isEmpty()}">
-						<div th:replace="~{admin/fragments/empty-state :: panel('등록된 동선 노드가 없습니다.', '구조·동선 편집에서 노드를 추가하세요.')}"></div>
+						<div th:replace="~{admin/fragments/empty-state :: panel('등록된 동선 노드가 없습니다.', '동선 노드가 등록되면 여기에 표시됩니다.')}"></div>
 					</div>
 					<div class="admin-table-scroll" tabindex="0" role="group"
 					     aria-label="가로로 스크롤 가능한 데이터 표" th:if="${!routeEdges.isEmpty()}">
@@ -341,7 +341,7 @@
 					</table>
 					</div>
 					<div th:if="${routeEdges.isEmpty()}">
-						<div th:replace="~{admin/fragments/empty-state :: panel('등록된 동선 간선이 없습니다.', '구조·동선 편집에서 간선을 추가하세요.')}"></div>
+						<div th:replace="~{admin/fragments/empty-state :: panel('등록된 동선 간선이 없습니다.', '동선 간선이 등록되면 여기에 표시됩니다.')}"></div>
 					</div>
 				</section>
 			</th:block>
