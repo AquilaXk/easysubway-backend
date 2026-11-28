@@ -42,6 +42,7 @@ class OperatorAccessibilityReportPageControllerTest {
 			.contains("운영기관 접근성 시설 현황")
 			.contains("운영기관 포털")
 			.contains("operator-user")
+			.containsPattern("<div class=\"desktop-user-meta\">\\s*<strong>operator-user</strong>")
 			.contains("/icons/tabler-symbols.svg#user")
 			.doesNotContain("Metro 운영자")
 			.doesNotContain("OPERATOR_ADMIN")

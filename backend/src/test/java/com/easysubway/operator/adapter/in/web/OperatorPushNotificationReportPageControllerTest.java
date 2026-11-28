@@ -58,6 +58,7 @@ class OperatorPushNotificationReportPageControllerTest {
 			.contains("알림 발송 보고서")
 			.contains("운영기관 포털")
 			.contains("operator-user")
+			.containsPattern("<div class=\"desktop-user-meta\">\\s*<strong>operator-user</strong>")
 			.contains("data-operator-chart=\"bar\"")
 			.contains("차트 데이터 표")
 			.contains("전체 알림")

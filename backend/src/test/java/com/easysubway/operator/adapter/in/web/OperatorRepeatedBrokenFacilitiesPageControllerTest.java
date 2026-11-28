@@ -50,6 +50,7 @@ class OperatorRepeatedBrokenFacilitiesPageControllerTest {
 		assertThat(html)
 			.contains("반복 고장 시설")
 			.contains("운영기관 포털")
+			.containsPattern("<div class=\"desktop-user-meta\">\\s*<strong>operator-user</strong>")
 			.contains("method=\"get\"")
 			.contains("name=\"q\"")
 			.contains("aria-sort=")

@@ -56,6 +56,7 @@ class OperatorRouteFeedbackReportPageControllerTest {
 		assertThat(html)
 			.contains("운영기관 이동 불편 신고 분석")
 			.contains("운영기관 포털")
+			.containsPattern("<div class=\"desktop-user-meta\">\\s*<strong>operator-user</strong>")
 			.contains("method=\"get\"")
 			.contains("name=\"q\"")
 			.contains("name=\"from\"")

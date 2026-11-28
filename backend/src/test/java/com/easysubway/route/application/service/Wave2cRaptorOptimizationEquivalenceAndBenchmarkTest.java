@@ -184,6 +184,64 @@ class Wave2cRaptorOptimizationEquivalenceAndBenchmarkTest {
 		var cappedPool = new RouteTimetableRaptorPlanner.ScanWorkspacePool(64);
 		assertThat(cappedPool.maxIdleWorkspaces()).isEqualTo(32);
 
+		var deterministicRuntime = RaptorRouteBundleRuntimeView.compile("c".repeat(64), 1L, buildGridTimetable(5, 8));
+		var enteredOf = new java.util.concurrent.CountDownLatch(1);
+		var allowFinishOf = new java.util.concurrent.CountDownLatch(1);
+		try (var stationTimetableIndexMock = org.mockito.Mockito.mockStatic(StationTimetableIndex.class)) {
+			stationTimetableIndexMock
+				.when(() -> StationTimetableIndex.of(org.mockito.ArgumentMatchers.any()))
+				.thenAnswer(invocation -> {
+					enteredOf.countDown();
+					if (!allowFinishOf.await(5, java.util.concurrent.TimeUnit.SECONDS)) {
+						throw new IllegalStateException("timed out waiting for second caller to block on DCL lock");
+					}
+					return invocation.callRealMethod();
+				});
+
+			var secondCallerResult = new java.util.concurrent.atomic.AtomicReference<StationTimetableIndex>();
+			var secondCallerFailure = new java.util.concurrent.atomic.AtomicReference<Throwable>();
+			Thread secondCaller = Thread.ofPlatform().name("dcl-second-caller").unstarted(() -> {
+				try {
+					if (!enteredOf.await(5, java.util.concurrent.TimeUnit.SECONDS)) {
+						throw new IllegalStateException("timed out waiting for first caller to enter StationTimetableIndex.of");
+					}
+					secondCallerResult.set(deterministicRuntime.stationTimetableIndex());
+				} catch (Throwable failure) {
+					secondCallerFailure.compareAndSet(null, failure);
+				}
+			});
+			secondCaller.start();
+
+			Thread coordinator = Thread.ofPlatform().name("dcl-coordinator").start(() -> {
+				try {
+					if (!enteredOf.await(5, java.util.concurrent.TimeUnit.SECONDS)) {
+						throw new IllegalStateException("timed out waiting for first caller to enter StationTimetableIndex.of");
+					}
+					long deadline = System.nanoTime() + java.util.concurrent.TimeUnit.SECONDS.toNanos(5);
+					while (secondCaller.getState() != Thread.State.BLOCKED) {
+						if (System.nanoTime() > deadline) {
+							throw new AssertionError("secondCaller did not block on DCL lock; state=" + secondCaller.getState());
+						}
+						Thread.onSpinWait();
+						Thread.yield();
+					}
+				} catch (Throwable failure) {
+					secondCallerFailure.compareAndSet(null, failure);
+				} finally {
+					allowFinishOf.countDown();
+				}
+			});
+
+			StationTimetableIndex first = deterministicRuntime.stationTimetableIndex();
+			secondCaller.join(5_000);
+			coordinator.join(5_000);
+			assertThat(secondCaller.isAlive()).isFalse();
+			assertThat(coordinator.isAlive()).isFalse();
+			assertThat(secondCallerFailure.get()).isNull();
+			assertThat(secondCallerResult.get()).isSameAs(first);
+			assertThat(deterministicRuntime.stationTimetableIndex()).isSameAs(first);
+		}
+
 		var runtime = RaptorRouteBundleRuntimeView.compile("c".repeat(64), 1L, buildGridTimetable(5, 8));
 		int threads = 8;
 		var latch = new java.util.concurrent.CountDownLatch(1);

@@ -62,7 +62,7 @@
 				</svg>
 			</div>
 			<div class="desktop-user-meta">
-				<strong th:text="${operatorUsername ?: '운영기관 담당자'}">운영기관 담당자</strong>
+				<strong th:text="${operatorUsername ?: T(com.easysubway.operator.adapter.in.web.OperatorTextStyle).currentOperatorUsername()}">운영기관 담당자</strong>
 				<span>운영기관 포털</span>
 			</div>
 		</div>

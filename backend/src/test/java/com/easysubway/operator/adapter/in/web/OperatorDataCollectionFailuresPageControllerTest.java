@@ -90,6 +90,7 @@ class OperatorDataCollectionFailuresPageControllerTest {
 		assertThat(html)
 			.contains("데이터 수집 실패 보고서")
 			.contains("운영기관 포털")
+			.containsPattern("<div class=\"desktop-user-meta\">\\s*<strong>operator-user</strong>")
 			.contains("method=\"get\"")
 			.contains("name=\"q\"")
 			.contains("name=\"from\"")
