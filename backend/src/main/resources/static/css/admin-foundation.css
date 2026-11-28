@@ -114,8 +114,52 @@ body.admin-v3 {
 		border-color: var(--admin-border-strong);
 	}
 
+	.admin-v3 .login-note {
+		border-color: var(--admin-warn);
+		background: var(--admin-surface);
+	}
+
+	.admin-v3 .login-note.info {
+		border-color: var(--admin-info);
+		background: var(--admin-surface);
+	}
+
+	.admin-v3 .admin-status.good {
+		border-color: var(--admin-good);
+	}
+
+	.admin-v3 .admin-status.warn {
+		border-color: var(--admin-warn);
+	}
+
+	.admin-v3 .admin-status.bad {
+		border-color: var(--admin-danger);
+	}
+
+	.admin-v3 .admin-status.info {
+		border-color: var(--admin-info);
+	}
+
 	.admin-v3 .admin-brand span {
 		color: var(--admin-on-primary);
+	}
+
+	.admin-v3 .admin-nav-workspace-caret {
+		border-color: var(--admin-on-primary);
+	}
+
+	.admin-v3 .admin-nav-workspace.is-current .admin-nav-workspace-caret {
+		opacity: 1;
+	}
+
+	.admin-v3 .dashboard-week-day::before {
+		opacity: 1;
+	}
+
+	.admin-v3 .dashboard-week-day[data-bar-level="none"]::before,
+	.admin-v3 .dashboard-week-day[data-bar-level="zero"]::before {
+		background: var(--admin-surface);
+		border: 1px solid var(--admin-border-strong);
 	}
 
 	.admin-v3 .admin-sidebar .admin-nav-item.is-active,
@@ -139,18 +183,51 @@ body.admin-v3 {
 	.admin-v3 .admin-panel,
 	.admin-v3 .login-card,
 	.admin-v3 .admin-table-scroll,
+	.admin-v3 .admin-modal,
+	.admin-v3 .admin-drawer,
+	.admin-v3 .command-palette,
+	.admin-v3 .admin-toast,
+	.admin-v3 .admin-alert-panel,
+	.admin-v3 .admin-topbar-search,
+	.admin-v3 .admin-topbar-location,
+	.admin-v3 .dashboard-week-day,
+	.admin-v3 .dashboard-urgent-item,
 	.admin-v3 .admin-status,
 	.admin-v3 .login-note,
 	.admin-v3 button,
 	.admin-v3 .admin-btn,
 	.admin-v3 input,
 	.admin-v3 select,
-	.admin-v3 textarea {
+	.admin-v3 textarea,
+	.admin-v3 th,
+	.admin-v3 td {
 		border-color: ButtonBorder;
 		box-shadow: none;
 	}
 
-	.admin-v3 .admin-sidebar .admin-nav-item.is-active {
+	.admin-v3 .admin-sidebar-toggle,
+	.admin-v3 .admin-alert-bell,
+	.admin-v3 .admin-user-menu-trigger,
+	.admin-v3 .admin-topbar-logout {
+		border: 1px solid ButtonBorder;
+	}
+
+	.admin-v3 .dashboard-week-day::before,
+	.admin-v3 .dashboard-service-dot,
+	.admin-v3 .dashboard-current-metrics dt::before,
+	.admin-v3 .login-security-notice::before {
+		border: 1px solid CanvasText;
+		background: CanvasText;
+		opacity: 1;
+	}
+
+	.admin-v3 .dashboard-week-day.is-today::before {
+		border-color: Highlight;
+		background: Highlight;
+	}
+
+	.admin-v3 .admin-sidebar .admin-nav-item.is-active,
+	.admin-v3 .admin-sidebar .admin-nav-item:hover {
 		background: Highlight;
 		color: HighlightText;
 		border-left: 4px solid HighlightText;
@@ -161,7 +238,7 @@ body.admin-v3 {
 	.admin-v3 .login-submit.primary {
 		background: Highlight;
 		color: HighlightText;
-		border-color: HighlightText;
+		border: 1px solid HighlightText;
 	}
 
 	.admin-v3 a:focus-visible,

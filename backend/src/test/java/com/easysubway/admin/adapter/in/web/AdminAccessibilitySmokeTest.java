@@ -23,6 +23,7 @@ import org.springframework.mock.web.MockHttpSession;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
 
 @SpringBootTest(properties = {
@@ -77,6 +78,27 @@ class AdminAccessibilitySmokeTest {
 			.contains("role=\"status\"")
 			.contains("로그아웃되었습니다.")
 			.doesNotContain("아이디 또는 비밀번호를 확인하고 다시 시도해 주세요.");
+
+		MvcResult failedLogin = mockMvc.perform(post("/admin/login")
+				.with(csrf())
+				.param("username", "admin-user")
+				.param("password", "wrong-password"))
+			.andExpect(status().is3xxRedirection())
+			.andReturn();
+		HttpSession retrySession = failedLogin.getRequest().getSession(false);
+		assertThat(retrySession).isInstanceOf(MockHttpSession.class);
+
+		String retryWithLogoutParamHtml = mockMvc.perform(get("/admin/login")
+				.param("logout", "")
+				.session((MockHttpSession) retrySession))
+			.andExpect(status().isOk())
+			.andReturn()
+			.getResponse()
+			.getContentAsString();
+
+		assertThat(retryWithLogoutParamHtml)
+			.contains("아이디 또는 비밀번호를 확인하고 다시 시도해 주세요.")
+			.doesNotContain("로그아웃되었습니다.");
 	}
 
 	@Test

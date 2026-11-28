@@ -1107,10 +1107,14 @@ class AdminDesignGuardTest {
 			.contains("param.logout != null");
 		assertThat(read(CSS_FOUNDATION))
 			.contains("@media (prefers-contrast: more)")
-			.contains("@media (forced-colors: active)");
+			.contains("@media (forced-colors: active)")
+			.contains(".admin-v3 .login-note.info")
+			.contains(".admin-v3 .dashboard-week-day::before");
 		assertThat(read(CSS_OPERATOR))
 			.contains("@media (prefers-contrast: more)")
-			.contains("@media (forced-colors: active)");
+			.contains("@media (forced-colors: active)")
+			.contains(".login-note.info")
+			.contains(".desk-btn.primary");
 	}
 
 	private static int count(Pattern pattern, String source) {

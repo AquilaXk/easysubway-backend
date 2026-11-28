@@ -1043,20 +1043,24 @@ input:focus-visible {
 	border: 0;
 }
 
-/* retry warning(#2349 PR⑨): admin 로그인과 동일한 warn 톤 정합(NONE/RETRY_WARNING parity 계약). */
+/* retry warning(#2349 PR⑨): admin 로그인과 동일한 warn/info 배너 정합(NONE/RETRY_WARNING/logout parity 계약). */
 .login-note {
 	margin-top: 18px;
-	padding-top: 16px;
-	border-top: 1px solid var(--admin-warn);
+	padding: 12px 14px;
+	border-radius: var(--admin-radius-control);
+	border: 1px solid color-mix(in srgb, var(--admin-warn) 32%, transparent);
+	background: var(--admin-warn-soft);
 	color: var(--admin-warn);
-	font-size: 12px;
+	font-size: 13px;
 	font-weight: var(--admin-w-strong);
-	line-height: 1.5;
+	line-height: 1.4;
+	text-align: center;
 }
 
 .login-note.info {
-	border-top-color: var(--admin-primary);
-	color: var(--admin-ink);
+	border-color: color-mix(in srgb, var(--admin-info) 32%, transparent);
+	background: var(--admin-info-soft);
+	color: var(--admin-info);
 }
 
 .login-footer {
@@ -1233,11 +1237,33 @@ input:focus-visible {
 
 	.desktop-sidebar,
 	.desktop-topbar,
+	.topbar-note,
+	.desk-btn,
 	.metric,
+	.metric-meta-card,
 	.panel,
+	.alert-banner,
+	.chart-data summary,
+	.operator-logout-btn,
+	.empty-state-badge.blankslate-icon,
 	.card-table,
-	.login-card {
+	.login-card,
+	.login-field input {
 		border-color: var(--admin-border-strong);
+	}
+
+	.login-note {
+		border-color: var(--admin-warn);
+		background: var(--admin-surface);
+	}
+
+	.login-note.info {
+		border-color: var(--admin-info);
+		background: var(--admin-surface);
+	}
+
+	.nav-link-icon {
+		opacity: 1;
 	}
 
 	.nav-link.active,
@@ -1249,34 +1275,56 @@ input:focus-visible {
 @media (forced-colors: active) {
 	.desktop-sidebar,
 	.desktop-topbar,
+	.topbar-note,
+	.desk-btn,
 	.metric,
+	.metric-meta-card,
 	.panel,
+	.alert-banner,
+	.chart-data summary,
+	.operator-nav-toggle,
+	.operator-logout-btn,
+	.empty-state-badge.blankslate-icon,
 	.card-table,
 	.login-card,
 	.login-note,
 	button,
 	input,
-	.nav-link {
+	select,
+	textarea,
+	.nav-link,
+	.data-table th,
+	.data-table td {
 		border-color: ButtonBorder;
 		box-shadow: none;
 	}
 
-	.nav-link.active {
+	.login-security-notice::before {
+		border: 1px solid CanvasText;
+		background: CanvasText;
+	}
+
+	.nav-link.active,
+	.nav-link:hover {
 		background: Highlight;
 		color: HighlightText;
 		border-left: 4px solid HighlightText;
 	}
 
 	button.primary,
+	.desk-btn.primary,
 	.login-submit.primary {
 		background: Highlight;
 		color: HighlightText;
-		border-color: HighlightText;
+		border: 1px solid HighlightText;
 	}
 
 	a:focus-visible,
 	button:focus-visible,
-	input:focus-visible {
+	input:focus-visible,
+	select:focus-visible,
+	textarea:focus-visible,
+	.operator-table-scroll:focus-visible {
 		outline: 3px solid Highlight;
 		outline-offset: 2px;
 	}

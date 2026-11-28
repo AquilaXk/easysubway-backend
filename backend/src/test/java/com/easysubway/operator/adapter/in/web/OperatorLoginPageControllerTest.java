@@ -9,12 +9,15 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import jakarta.servlet.http.HttpSession;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
 
 @SpringBootTest(properties = {
 	"easysubway.admin.username=admin-user",
@@ -74,6 +77,27 @@ class OperatorLoginPageControllerTest {
 			.getContentAsString();
 
 		assertThat(html).contains("로그아웃되었습니다.");
+
+		MvcResult failedLogin = mockMvc.perform(post("/operator/login")
+				.with(csrf())
+				.param("username", "operator-user")
+				.param("password", "wrong-password"))
+			.andExpect(status().is3xxRedirection())
+			.andReturn();
+		HttpSession retrySession = failedLogin.getRequest().getSession(false);
+		assertThat(retrySession).isInstanceOf(MockHttpSession.class);
+
+		String retryWithLogoutHtml = mockMvc.perform(get("/operator/login")
+				.param("logout", "")
+				.session((MockHttpSession) retrySession))
+			.andExpect(status().isOk())
+			.andReturn()
+			.getResponse()
+			.getContentAsString();
+
+		assertThat(retryWithLogoutHtml)
+			.contains("아이디 또는 비밀번호를 확인하고 다시 시도해 주세요.")
+			.doesNotContain("로그아웃되었습니다.");
 	}
 
 	@Test
