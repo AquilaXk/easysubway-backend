@@ -1206,3 +1206,78 @@ input:focus-visible {
 		font-size: 20px;
 	}
 }
+
+@media (prefers-contrast: more) {
+	html,
+	body {
+		--admin-bg: var(--es-neutral-white);
+		--admin-surface-2: var(--es-neutral-white);
+		--admin-surface-hover: var(--es-brand-50);
+		--admin-border: var(--es-brand-900);
+		--admin-border-strong: var(--es-brand-950);
+		--admin-ink: var(--es-brand-950);
+		--admin-ink-2: var(--es-brand-950);
+		--admin-ink-3: var(--es-content-secondary);
+		--admin-accent: var(--es-brand-900);
+		--admin-accent-soft: var(--es-brand-100);
+		--admin-accent-ink: var(--es-brand-950);
+		--admin-sidebar-accent: var(--es-neutral-white);
+		--admin-sidebar-accent-border: var(--es-brand-950);
+		--admin-primary: var(--es-brand-900);
+		--admin-primary-hover: var(--es-brand-950);
+		--admin-focus: var(--es-brand-950);
+		--admin-focus-on-signature: var(--es-brand-950);
+		--admin-shadow-card: none;
+		scrollbar-color: var(--es-brand-950) var(--es-neutral-white);
+	}
+
+	.desktop-sidebar,
+	.desktop-topbar,
+	.metric,
+	.panel,
+	.card-table,
+	.login-card {
+		border-color: var(--admin-border-strong);
+	}
+
+	.nav-link.active,
+	.nav-link:hover {
+		border-left-width: 4px;
+	}
+}
+
+@media (forced-colors: active) {
+	.desktop-sidebar,
+	.desktop-topbar,
+	.metric,
+	.panel,
+	.card-table,
+	.login-card,
+	.login-note,
+	button,
+	input,
+	.nav-link {
+		border-color: ButtonBorder;
+		box-shadow: none;
+	}
+
+	.nav-link.active {
+		background: Highlight;
+		color: HighlightText;
+		border-left: 4px solid HighlightText;
+	}
+
+	button.primary,
+	.login-submit.primary {
+		background: Highlight;
+		color: HighlightText;
+		border-color: HighlightText;
+	}
+
+	a:focus-visible,
+	button:focus-visible,
+	input:focus-visible {
+		outline: 3px solid Highlight;
+		outline-offset: 2px;
+	}
+}

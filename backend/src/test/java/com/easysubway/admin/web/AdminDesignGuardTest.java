@@ -1097,9 +1097,20 @@ class AdminDesignGuardTest {
 			.containsPattern(Pattern.compile("<td\\b[^>]*\\bclass=\"[^\"]*\\bcol-summary\\b[^\"]*\"[^>]*\\bth:text=\"\\$\\{run\\.operatorAction\\}\""));
 
 		assertThat(read(CSS_COMPONENTS))
-			.contains(".admin-v3 .admin-table-scroll > table th.col-summary");
+			.contains(".admin-v3 .admin-table-scroll > table th.col-summary")
+			.contains(".login-note.info {");
 		assertThat(read(CSS_DATA))
 			.contains(".admin-v3 #collection-live .admin-table-scroll > table th");
+		assertThat(read("backend/src/main/resources/templates/admin/login.html"))
+			.contains("class=\"login-note info\"")
+			.contains("role=\"status\"")
+			.contains("param.logout != null");
+		assertThat(read(CSS_FOUNDATION))
+			.contains("@media (prefers-contrast: more)")
+			.contains("@media (forced-colors: active)");
+		assertThat(read(CSS_OPERATOR))
+			.contains("@media (prefers-contrast: more)")
+			.contains("@media (forced-colors: active)");
 	}
 
 	private static int count(Pattern pattern, String source) {

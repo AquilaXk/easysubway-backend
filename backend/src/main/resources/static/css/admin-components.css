@@ -2310,6 +2310,12 @@ label.admin-radio input[type="radio"] {
 	text-align: center;
 }
 
+.login-note.info {
+	border-color: color-mix(in srgb, var(--admin-info) 32%, transparent);
+	background: var(--admin-info-soft);
+	color: var(--admin-info);
+}
+
 .login-security-notice {
 	display: inline-flex;
 	align-items: center;

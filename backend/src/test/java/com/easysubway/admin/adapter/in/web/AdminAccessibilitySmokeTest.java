@@ -63,7 +63,20 @@ class AdminAccessibilitySmokeTest {
 			.contains("autocomplete=\"current-password\"")
 			.contains("name=\"remember-me\"")
 			.contains("로그인 유지")
-			.contains("name=\"_csrf\"");
+			.contains("name=\"_csrf\"")
+			.doesNotContain("로그아웃되었습니다.");
+
+		String logoutHtml = mockMvc.perform(get("/admin/login").param("logout", ""))
+			.andExpect(status().isOk())
+			.andReturn()
+			.getResponse()
+			.getContentAsString();
+
+		assertThat(logoutHtml)
+			.contains("class=\"login-note info\"")
+			.contains("role=\"status\"")
+			.contains("로그아웃되었습니다.")
+			.doesNotContain("아이디 또는 비밀번호를 확인하고 다시 시도해 주세요.");
 	}
 
 	@Test
