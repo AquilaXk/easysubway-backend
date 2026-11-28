@@ -92,7 +92,7 @@
 			</th:block>
 			<th:block th:fragment="stationTableRows">
 				<tr th:if="${stations.isEmpty()}">
-					<td colspan="9">
+					<td class="empty" colspan="9">
 						<div th:replace="~{admin/fragments/empty-state :: panel('검색된 역이 없습니다.', null)}"></div>
 					</td>
 				</tr>

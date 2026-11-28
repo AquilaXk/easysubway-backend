@@ -108,7 +108,7 @@
 			</th:block>
 			<th:block th:fragment="facilityTableRows">
 				<tr th:if="${facilities.isEmpty()}">
-					<td colspan="7">
+					<td class="empty" colspan="7">
 						<div th:replace="~{admin/fragments/empty-state :: panel('조건에 맞는 시설이 없습니다.', '검색어·유형·상태·역 필터를 조정해 보세요.')}"></div>
 					</td>
 				</tr>

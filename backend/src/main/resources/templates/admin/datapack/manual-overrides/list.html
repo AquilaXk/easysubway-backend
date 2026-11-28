@@ -116,7 +116,7 @@
 			</thead>
 			<tbody>
 			<tr th:if="${overrideRows.isEmpty()}">
-				<td colspan="16">
+				<td class="empty" colspan="16">
 					<div th:replace="~{admin/fragments/empty-state :: panel('수동 오버라이드 항목이 없습니다.', '검색어·상태 필터를 조정해 보세요.')}"></div>
 				</td>
 			</tr>

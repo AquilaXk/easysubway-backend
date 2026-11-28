@@ -34,7 +34,7 @@
 						<th scope="col">소재 ID</th>
 						<th scope="col">광고주·위치</th>
 						<th scope="col">링크</th>
-						<th scope="col">대체텍스트</th>
+						<th scope="col" class="col-summary">대체텍스트</th>
 						<th scope="col">노출 기간 (KST)</th>
 						<th scope="col">상태·액션</th>
 					</tr>
@@ -57,7 +57,7 @@
 								   th:aria-label="${row.creative.id + ' ' + row.creative.advertiserName + ' 랜딩 페이지 열기'}">랜딩 열기</a>
 							</div>
 						</td>
-						<td th:text="${row.creative.altText}">대체텍스트</td>
+						<td class="col-summary" th:text="${row.creative.altText}">대체텍스트</td>
 						<td class="col-nowrap">
 							<span th:text="${row.startsAtKst}">2026-07-11 00:00</span>
 							<span class="col-meta" th:if="${row.endsAtKst != null}" th:text="${'~ ' + row.endsAtKst}">~ 2026-07-12 00:00</span>

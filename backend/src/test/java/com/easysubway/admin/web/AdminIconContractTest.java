@@ -147,6 +147,18 @@ class AdminIconContractTest {
 		assertThat(EXTERNAL_REF.matcher(extendedSvg).find()).as("확장 sprite에 원격 참조가 없다").isFalse();
 	}
 
+	@Test
+	@DisplayName("운영기관 셸 배지는 하드코딩된 'Metro 운영자' 대신 Tabler user 아이콘과 동적 사용자명을 사용한다")
+	void operatorShellUsesTablerUserIconInsteadOfHardcodedPersona() throws IOException {
+		String operatorShell = read("backend/src/main/resources/templates/operator/fragments/shell.html");
+		assertThat(operatorShell)
+			.doesNotContain("Metro 운영자")
+			.doesNotContain("OPERATOR_ADMIN")
+			.contains("/icons/tabler-symbols.svg#user")
+			.contains("operatorUsername")
+			.contains("운영기관 포털");
+	}
+
 	private static String read(String path) throws IOException {
 		return Files.readString(ROOT.resolve(path));
 	}

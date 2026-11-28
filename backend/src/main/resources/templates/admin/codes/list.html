@@ -48,7 +48,7 @@
 			<tr>
 				<th scope="col">코드</th>
 				<th scope="col">이름</th>
-				<th scope="col">설명</th>
+				<th scope="col" class="col-summary">설명</th>
 				<th scope="col">정렬</th>
 				<th scope="col">상태</th>
 				<th scope="col">관리</th>
@@ -63,7 +63,7 @@
 			<tr th:each="code : ${codes}">
 				<td class="col-nowrap" th:text="${code.code}">DUPLICATE</td>
 				<td class="col-nowrap" th:text="${code.displayName}">중복 제보</td>
-				<td th:text="${code.description}">설명</td>
+				<td class="col-summary" th:text="${code.description}">설명</td>
 				<td class="col-nowrap cell-num" th:text="${code.sortOrder}">10</td>
 				<td class="col-nowrap"><span th:replace="~{admin/fragments/shell :: status(${code.enabledLabel}, ${code.enabled} ? 'good' : 'neutral')}">선택 가능</span></td>
 				<td class="col-nowrap">

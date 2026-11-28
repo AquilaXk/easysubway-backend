@@ -73,7 +73,7 @@
 			</thead>
 			<tbody>
 			<tr th:if="${aliasApprovals.isEmpty()}">
-				<td colspan="12">
+				<td class="empty" colspan="12">
 					<div th:replace="~{admin/fragments/empty-state :: panel('별칭 검수 항목이 없습니다.', '검색어·상태·스냅샷 필터를 조정해 보세요.')}"></div>
 				</td>
 			</tr>
@@ -153,7 +153,7 @@
 			</thead>
 			<tbody>
 			<tr th:if="${quarantineRecords.isEmpty()}">
-				<td colspan="12">
+				<td class="empty" colspan="12">
 					<div th:replace="~{admin/fragments/empty-state :: panel('격리 항목이 없습니다.', '검색어·상태·스냅샷 필터를 조정해 보세요.')}"></div>
 				</td>
 			</tr>

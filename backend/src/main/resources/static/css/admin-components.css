@@ -3964,8 +3964,10 @@ label.admin-radio input[type="radio"] {
 	overflow-wrap: break-word;
 }
 
-.admin-v3 .col-summary {
-	min-width: 130px;
+.admin-v3 .col-summary,
+.admin-v3 .admin-table-scroll > table th.col-summary,
+.admin-v3 .admin-table-scroll > table td.col-summary {
+	min-width: 140px;
 }
 
 .admin-v3 .col-meta {

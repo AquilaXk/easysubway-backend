@@ -115,7 +115,7 @@
 						푸시 발송 처리 중 오류가 발생했습니다. 관리자 점검이 필요합니다.
 					</div>
 					<div th:if="${report.latestFailureReason == null}"
-					     th:replace="~{operator/fragments/empty-state :: panel('최근 실패 없음', '푸시 발송 실패 이력이 기록되면 최근 원인 코드를 표시한다.')}"></div>
+					     th:replace="~{operator/fragments/empty-state :: panel('최근 실패 없음', '푸시 발송 실패 이력이 기록되면 최근 원인 코드가 여기에 표시됩니다.')}"></div>
 				</section>
 			</div>
 		</main>

@@ -112,12 +112,17 @@ input:focus-visible {
 	min-width: 0;
 }
 
+.desktop-user-meta {
+	min-width: 0;
+}
+
 .desktop-brand strong,
 .desktop-user strong {
 	display: block;
 	color: var(--admin-ink);
 	font-size: 15px;
 	font-weight: var(--admin-w-title);
+	overflow-wrap: anywhere;
 }
 
 .desktop-brand span,
@@ -246,6 +251,7 @@ input:focus-visible {
 .avatar {
 	width: 35px;
 	height: 35px;
+	flex-shrink: 0;
 	border-radius: var(--admin-radius-control);
 	display: grid;
 	place-items: center;

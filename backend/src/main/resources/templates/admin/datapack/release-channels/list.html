@@ -70,7 +70,7 @@
 			</thead>
 			<tbody>
 			<tr th:if="${channels.isEmpty()}">
-				<td colspan="8">
+				<td class="empty" colspan="8">
 					<div th:replace="~{admin/fragments/empty-state :: panel('배포 채널 항목이 없습니다.', '검색어·후보·상태 필터를 조정해 보세요.')}"></div>
 				</td>
 			</tr>
@@ -238,7 +238,7 @@
 			</thead>
 			<tbody>
 			<tr th:if="${events.isEmpty()}">
-				<td colspan="7">
+				<td class="empty" colspan="7">
 					<div th:replace="~{admin/fragments/empty-state :: panel('채널 이벤트 항목이 없습니다.', '검색어·후보·상태 필터를 조정해 보세요.')}"></div>
 				</td>
 			</tr>

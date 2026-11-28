@@ -85,7 +85,7 @@
 			</thead>
 			<tbody>
 			<tr th:if="${pipeline.stages.isEmpty()}">
-				<td colspan="3">
+				<td class="empty" colspan="3">
 					<div th:replace="~{admin/fragments/empty-state :: panel('파이프라인 단계가 없습니다.', '후보가 등록되면 단계가 표시됩니다.')}"></div>
 				</td>
 			</tr>
@@ -118,7 +118,7 @@
 			</thead>
 			<tbody>
 			<tr th:if="${pipeline.gateNodes.isEmpty()}">
-				<td colspan="4">
+				<td class="empty" colspan="4">
 					<div th:replace="~{admin/fragments/empty-state :: panel('게이트 검사 결과가 없습니다.', '후보가 등록되면 게이트 검사 결과가 표시됩니다.')}"></div>
 				</td>
 			</tr>

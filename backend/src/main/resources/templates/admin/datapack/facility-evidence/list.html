@@ -72,7 +72,7 @@
 			</thead>
 			<tbody>
 			<tr th:if="${evidenceRows.isEmpty()}">
-				<td colspan="15">
+				<td class="empty" colspan="15">
 					<div th:replace="~{admin/fragments/empty-state :: panel('시설 근거 항목이 없습니다.', '검색어·상태·스냅샷 필터를 조정해 보세요.')}"></div>
 				</td>
 			</tr>

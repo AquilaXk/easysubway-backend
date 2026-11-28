@@ -1792,3 +1792,12 @@
 	border-color: var(--admin-primary);
 	color: var(--admin-primary);
 }
+
+/* 수집 이력 10열 표(#collection-live)는 1440px 데스크톱에서 우측 헤더 잘림과 요약 열 압착을 막기 위해
+   간격과 글꼴 크기를 운영 분할 표와 맞춘다. */
+.admin-v3 #collection-live .admin-table-scroll > table th,
+.admin-v3 #collection-live .admin-table-scroll > table td {
+	padding: 10px 8px;
+	font-size: 13px;
+	line-height: 1.45;
+}

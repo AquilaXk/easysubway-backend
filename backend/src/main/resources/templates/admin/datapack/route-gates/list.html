@@ -69,7 +69,7 @@
 			</thead>
 			<tbody>
 			<tr th:if="${routeGateRows.isEmpty()}">
-				<td colspan="12">
+				<td class="empty" colspan="12">
 					<div th:replace="~{admin/fragments/empty-state :: panel('경로 게이트 항목이 없습니다.', '검색어·상태·스냅샷 필터를 조정해 보세요.')}"></div>
 				</td>
 			</tr>

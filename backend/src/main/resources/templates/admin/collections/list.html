@@ -62,9 +62,9 @@
 				<th scope="col" class="col-nowrap">완료</th>
 				<th scope="col" class="col-nowrap">수집 건수</th>
 				<th scope="col">단계</th>
-				<th scope="col">실패 사유</th>
+				<th scope="col" class="col-summary">실패 사유</th>
 				<th scope="col" class="col-nowrap">재시도</th>
-				<th scope="col">다음 행동</th>
+				<th scope="col" class="col-summary">다음 행동</th>
 			</tr>
 			</thead>
 			<tbody>
@@ -79,7 +79,7 @@
 				<td class="col-nowrap" th:insert="~{admin/fragments/missing-value :: value(${run.completedAt != null ? #temporals.format(run.completedAt, 'yyyy-MM-dd HH:mm') : null}, '없음')}">2026-06-15 10:01</td>
 				<td class="col-nowrap cell-num" th:text="${run.collectedCount}">13</td>
 				<td>
-					<details class="admin-step-accordion" th:attr="open=${run.failedStepCount() > 0} ? 'open' : null">
+					<details class="admin-step-accordion">
 						<summary th:text="${run.stepSummaryLabel()}">단계 3개</summary>
 						<ol class="admin-step-list">
 							<li th:each="step : ${run.steps}" th:classappend="${step.failed} ? ' admin-step-failed'">
@@ -92,7 +92,7 @@
 						</ol>
 					</details>
 				</td>
-				<td th:insert="~{admin/fragments/missing-value :: value(${run.failureLabel()}, '미상')}">—</td>
+				<td class="col-summary" th:insert="~{admin/fragments/missing-value :: value(${run.failureLabel()}, '미상')}">—</td>
 				<td>
 					<details th:if="${run.retryable}" class="admin-retry-confirm">
 						<summary>재시도…</summary>
@@ -106,7 +106,7 @@
 					</details>
 					<span th:unless="${run.retryable}" th:text="${run.retryableLabel()}">불필요</span>
 				</td>
-				<td th:text="${run.operatorAction}">수집이 완료되었습니다. 최근 데이터 품질 화면에서 반영 결과를 확인하세요.</td>
+				<td class="col-summary" th:text="${run.operatorAction}">수집이 완료되었습니다. 최근 데이터 품질 화면에서 반영 결과를 확인하세요.</td>
 			</tr>
 			</tbody>
 		</table>

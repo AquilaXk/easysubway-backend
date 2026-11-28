@@ -127,7 +127,7 @@
 					<td th:each="count : ${row.counts}" th:text="${count}">0</td>
 				</tr>
 				<tr th:if="${#lists.isEmpty(journeyAnalytics.kindRows)}">
-					<td th:colspan="${#lists.size(journeyAnalytics.columns) + 2}"><div th:replace="~{admin/fragments/empty-state :: panel('기록 없음', '선택한 기간에 기록된 경로 탐색이 없습니다.')}"></div></td>
+					<td class="empty" th:colspan="${#lists.size(journeyAnalytics.columns) + 2}"><div th:replace="~{admin/fragments/empty-state :: panel('기록 없음', '선택한 기간에 기록된 경로 탐색이 없습니다.')}"></div></td>
 				</tr>
 				</tbody>
 			</table>
@@ -171,7 +171,7 @@
 					<td th:text="${row.count}">0</td>
 				</tr>
 				<tr th:if="${#lists.isEmpty(journeyAnalytics.engineRows)}">
-					<td colspan="2"><div th:replace="~{admin/fragments/empty-state :: panel('기록 없음', '선택한 기간에 기록된 경로 탐색이 없습니다.')}"></div></td>
+					<td class="empty" colspan="2"><div th:replace="~{admin/fragments/empty-state :: panel('기록 없음', '선택한 기간에 기록된 경로 탐색이 없습니다.')}"></div></td>
 				</tr>
 				</tbody>
 			</table>
@@ -193,7 +193,7 @@
 					<td th:text="${row.count}">0</td>
 				</tr>
 				<tr th:if="${#lists.isEmpty(journeyAnalytics.categoryRows)}">
-					<td colspan="2"><div th:replace="~{admin/fragments/empty-state :: panel('기록 없음', '선택한 기간에 대표 분류가 기록된 탐색이 없습니다.')}"></div></td>
+					<td class="empty" colspan="2"><div th:replace="~{admin/fragments/empty-state :: panel('기록 없음', '선택한 기간에 대표 분류가 기록된 탐색이 없습니다.')}"></div></td>
 				</tr>
 				</tbody>
 			</table>
@@ -215,7 +215,7 @@
 					<td th:text="${row.count}">0</td>
 				</tr>
 				<tr th:if="${#lists.isEmpty(journeyAnalytics.stairFreeRows)}">
-					<td colspan="2"><div th:replace="~{admin/fragments/empty-state :: panel('기록 없음', '선택한 기간에 기록된 경로 탐색이 없습니다.')}"></div></td>
+					<td class="empty" colspan="2"><div th:replace="~{admin/fragments/empty-state :: panel('기록 없음', '선택한 기간에 기록된 경로 탐색이 없습니다.')}"></div></td>
 				</tr>
 				</tbody>
 			</table>
@@ -243,7 +243,7 @@
 				<td th:text="${row.blockedCount}">0</td>
 			</tr>
 			<tr th:if="${#lists.isEmpty(blockedStationRankings)}">
-				<td colspan="3"><div th:replace="~{admin/fragments/empty-state :: panel('차단된 경로 검색이 없습니다.', '경로 검색이 차단되면 자동으로 집계됩니다.')}"></div></td>
+				<td class="empty" colspan="3"><div th:replace="~{admin/fragments/empty-state :: panel('차단된 경로 검색이 없습니다.', '경로 검색이 차단되면 자동으로 집계됩니다.')}"></div></td>
 			</tr>
 			</tbody>
 		</table>
@@ -267,7 +267,7 @@
 				<td th:text="${row.count}">0</td>
 			</tr>
 			<tr th:if="${#lists.isEmpty(summary.mobilityTypeRows)}">
-				<td colspan="2"><div th:replace="~{admin/fragments/empty-state :: panel('이동 프로필별 검색 집계가 없습니다.', '경로 검색이 접수되면 자동으로 집계됩니다.')}"></div></td>
+				<td class="empty" colspan="2"><div th:replace="~{admin/fragments/empty-state :: panel('이동 프로필별 검색 집계가 없습니다.', '경로 검색이 접수되면 자동으로 집계됩니다.')}"></div></td>
 			</tr>
 			</tbody>
 		</table>
@@ -293,7 +293,7 @@
 				<td th:text="${row.destinationCount}">0</td>
 			</tr>
 			<tr th:if="${#lists.isEmpty(summary.regionUsageRows)}">
-				<td colspan="3"><div th:replace="~{admin/fragments/empty-state :: panel('지역별 사용량 집계가 없습니다.', '경로 검색이 접수되면 자동으로 집계됩니다.')}"></div></td>
+				<td class="empty" colspan="3"><div th:replace="~{admin/fragments/empty-state :: panel('지역별 사용량 집계가 없습니다.', '경로 검색이 접수되면 자동으로 집계됩니다.')}"></div></td>
 			</tr>
 			</tbody>
 		</table>
@@ -317,7 +317,7 @@
 				<td th:text="${row.count}">0</td>
 			</tr>
 			<tr th:if="${#lists.isEmpty(summary.blockedReasonRows)}">
-				<td colspan="2"><div th:replace="~{admin/fragments/empty-state :: panel('차단 사유별 집계가 없습니다.', '경로 검색이 차단되면 자동으로 집계됩니다.')}"></div></td>
+				<td class="empty" colspan="2"><div th:replace="~{admin/fragments/empty-state :: panel('차단 사유별 집계가 없습니다.', '경로 검색이 차단되면 자동으로 집계됩니다.')}"></div></td>
 			</tr>
 			</tbody>
 		</table>
@@ -343,7 +343,7 @@
 				<td th:text="${row.count}">0</td>
 			</tr>
 			<tr th:if="${#lists.isEmpty(summary.etaSourceRows)}">
-				<td colspan="3"><div th:replace="~{admin/fragments/empty-state :: panel('도착 예정 출처 집계가 없습니다.', '경로 검색이 접수되면 자동으로 집계됩니다.')}"></div></td>
+				<td class="empty" colspan="3"><div th:replace="~{admin/fragments/empty-state :: panel('도착 예정 출처 집계가 없습니다.', '경로 검색이 접수되면 자동으로 집계됩니다.')}"></div></td>
 			</tr>
 			</tbody>
 		</table>
@@ -369,7 +369,7 @@
 				<td th:text="${row.count}">0</td>
 			</tr>
 			<tr th:if="${#lists.isEmpty(summary.fallbackReasonRows)}">
-				<td colspan="3"><div th:replace="~{admin/fragments/empty-state :: panel('대체 경로 사유별 집계가 없습니다.', '경로 검색에 대체 경로가 적용되면 자동으로 집계됩니다.')}"></div></td>
+				<td class="empty" colspan="3"><div th:replace="~{admin/fragments/empty-state :: panel('대체 경로 사유별 집계가 없습니다.', '경로 검색에 대체 경로가 적용되면 자동으로 집계됩니다.')}"></div></td>
 			</tr>
 			</tbody>
 		</table>
@@ -395,7 +395,7 @@
 				<td th:text="${row.count}">0</td>
 			</tr>
 			<tr th:if="${#lists.isEmpty(summary.routeQualitySignalRows)}">
-				<td colspan="3"><div th:replace="~{admin/fragments/empty-state :: panel('품질 신호 집계가 없습니다.', '경로 품질 신호가 발생하면 자동으로 집계됩니다.')}"></div></td>
+				<td class="empty" colspan="3"><div th:replace="~{admin/fragments/empty-state :: panel('품질 신호 집계가 없습니다.', '경로 품질 신호가 발생하면 자동으로 집계됩니다.')}"></div></td>
 			</tr>
 			</tbody>
 		</table>

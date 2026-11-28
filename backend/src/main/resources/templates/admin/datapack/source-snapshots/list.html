@@ -70,7 +70,7 @@
 			</thead>
 			<tbody>
 			<tr th:if="${snapshots.isEmpty()}">
-				<td colspan="9">
+				<td class="empty" colspan="9">
 					<div th:replace="~{admin/fragments/empty-state :: panel('원천 스냅샷이 없습니다.', '검색어·상태 필터를 조정해 보세요.')}"></div>
 				</td>
 			</tr>

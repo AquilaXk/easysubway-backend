@@ -61,7 +61,7 @@
 				</thead>
 				<tbody>
 				<tr th:if="${facilities.isEmpty()}">
-					<td colspan="3">
+					<td class="empty" colspan="3">
 						<div th:replace="~{admin/fragments/empty-state :: panel('등록된 역 시설이 없습니다.', '새 시설을 등록해 보세요.')}"></div>
 					</td>
 				</tr>

@@ -68,7 +68,7 @@
 			</thead>
 			<tbody>
 			<tr th:if="${candidates.isEmpty()}">
-				<td colspan="8">
+				<td class="empty" colspan="8">
 					<div th:replace="~{admin/fragments/empty-state :: panel('후보 팩이 없습니다.', '검색어·상태 필터를 조정해 보세요.')}"></div>
 				</td>
 			</tr>

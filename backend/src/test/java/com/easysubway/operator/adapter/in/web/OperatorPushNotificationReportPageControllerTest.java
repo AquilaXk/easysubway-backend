@@ -57,6 +57,7 @@ class OperatorPushNotificationReportPageControllerTest {
 		assertThat(html)
 			.contains("알림 발송 보고서")
 			.contains("운영기관 포털")
+			.contains("operator-user")
 			.contains("data-operator-chart=\"bar\"")
 			.contains("차트 데이터 표")
 			.contains("전체 알림")
@@ -73,6 +74,22 @@ class OperatorPushNotificationReportPageControllerTest {
 			.doesNotContain("secret-device-token")
 			.doesNotContain("외부 푸시 발송 어댑터가 설정되지 않았습니다.")
 			.doesNotContain("/admin/notifications");
+	}
+
+	@Test
+	@DisplayName("최근 실패가 없을 때는 정중한 합니다체 빈 상태 안내 문구를 표시한다")
+	void operatorGetsEmptyPushNotificationReportWithPoliteHint() throws Exception {
+		String html = mockMvc.perform(get("/operator/push-notification-report/page")
+				.with(httpBasic("operator-user", "operator-test-password")))
+			.andExpect(status().isOk())
+			.andReturn()
+			.getResponse()
+			.getContentAsString();
+
+		assertThat(html)
+			.contains("최근 실패 없음")
+			.contains("푸시 발송 실패 이력이 기록되면 최근 원인 코드가 여기에 표시됩니다.")
+			.doesNotContain("표시한다.");
 	}
 
 	@Test

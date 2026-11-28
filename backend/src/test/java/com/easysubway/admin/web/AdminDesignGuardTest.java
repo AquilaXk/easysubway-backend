@@ -1043,6 +1043,65 @@ class AdminDesignGuardTest {
 			.doesNotContain("manual override 요청");
 	}
 
+	@Test
+	@DisplayName("admin 표 안의 빈 상태 셀은 모두 td.empty 클래스를 포함한다")
+	void adminTableEmptyStateCellsUseEmptyClass() throws IOException {
+		Path templates = ROOT.resolve("backend/src/main/resources/templates/admin");
+		Pattern tdBlock = Pattern.compile("<td\\b([^>]*)>((?:(?!</?td\\b).)*?)</td>", Pattern.DOTALL);
+		Pattern classEmpty = Pattern.compile("\\bclass\\s*=\\s*\"[^\"]*\\bempty\\b[^\"]*\"");
+		List<String> violations = new ArrayList<>();
+		int checked = 0;
+		try (var paths = Files.walk(templates)) {
+			for (Path path : paths.filter(file -> file.toString().endsWith(".html")).sorted().toList()) {
+				String html = Files.readString(path);
+				Matcher matcher = tdBlock.matcher(html);
+				while (matcher.find()) {
+					if (!matcher.group(2).contains("admin/fragments/empty-state :: panel")) {
+						continue;
+					}
+					checked++;
+					if (!classEmpty.matcher(matcher.group(1)).find()) {
+						int line = html.substring(0, matcher.start()).split("\n", -1).length;
+						violations.add(ROOT.relativize(path) + ":" + line + " <td" + matcher.group(1) + ">");
+					}
+				}
+			}
+		}
+
+		assertThat(checked).as("표 빈 상태 셀 개수").isGreaterThanOrEqualTo(38);
+		assertThat(violations)
+			.as("empty-state :: panel을 감싸지만 class=\"empty\"가 없는 <td>: %s", violations)
+			.isEmpty();
+	}
+
+	@Test
+	@DisplayName("요약·설명성 열(공통코드·광고·수집 목록)은 th와 td 모두 col-summary 클래스를 사용한다")
+	void summaryColumnsUseColSummaryOnHeaderAndCell() throws IOException {
+		String codesHtml = read("backend/src/main/resources/templates/admin/codes/list.html");
+		assertThat(codesHtml)
+			.containsPattern(Pattern.compile("<th\\b[^>]*\\bclass=\"[^\"]*\\bcol-summary\\b[^\"]*\"[^>]*>설명</th>"))
+			.containsPattern(Pattern.compile("<td\\b[^>]*\\bclass=\"[^\"]*\\bcol-summary\\b[^\"]*\"[^>]*\\bth:text=\"\\$\\{code\\.description\\}\""));
+
+		String adsHtml = read("backend/src/main/resources/templates/admin/ads/list.html");
+		assertThat(adsHtml)
+			.containsPattern(Pattern.compile("<th\\b[^>]*\\bclass=\"[^\"]*\\bcol-summary\\b[^\"]*\"[^>]*>대체텍스트</th>"))
+			.containsPattern(Pattern.compile("<td\\b[^>]*\\bclass=\"[^\"]*\\bcol-summary\\b[^\"]*\"[^>]*\\bth:text=\"\\$\\{row\\.creative\\.altText\\}\""));
+
+		String collectionsHtml = read("backend/src/main/resources/templates/admin/collections/list.html");
+		assertThat(collectionsHtml)
+			.contains("<details class=\"admin-step-accordion\">")
+			.doesNotContain("th:attr=\"open=${run.failedStepCount() > 0}")
+			.containsPattern(Pattern.compile("<th\\b[^>]*\\bclass=\"[^\"]*\\bcol-summary\\b[^\"]*\"[^>]*>실패 사유</th>"))
+			.containsPattern(Pattern.compile("<td\\b[^>]*\\bclass=\"[^\"]*\\bcol-summary\\b[^\"]*\"[^>]*\\brun\\.failureLabel\\(\\)"))
+			.containsPattern(Pattern.compile("<th\\b[^>]*\\bclass=\"[^\"]*\\bcol-summary\\b[^\"]*\"[^>]*>다음 행동</th>"))
+			.containsPattern(Pattern.compile("<td\\b[^>]*\\bclass=\"[^\"]*\\bcol-summary\\b[^\"]*\"[^>]*\\bth:text=\"\\$\\{run\\.operatorAction\\}\""));
+
+		assertThat(read(CSS_COMPONENTS))
+			.contains(".admin-v3 .admin-table-scroll > table th.col-summary");
+		assertThat(read(CSS_DATA))
+			.contains(".admin-v3 #collection-live .admin-table-scroll > table th");
+	}
+
 	private static int count(Pattern pattern, String source) {
 		int count = 0;
 		Matcher matcher = pattern.matcher(source);

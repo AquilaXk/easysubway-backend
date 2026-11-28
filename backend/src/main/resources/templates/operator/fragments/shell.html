@@ -56,8 +56,15 @@
 	</nav>
 	<div class="desktop-user">
 		<div class="desktop-user-info">
-			<div class="avatar">MO</div>
-			<div><strong>Metro 운영자</strong><span>OPERATOR_ADMIN</span></div>
+			<div class="avatar" aria-hidden="true">
+				<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+					<use th:attr="href=|@{/icons/tabler-symbols.svg}#user|" href="/icons/tabler-symbols.svg#user"></use>
+				</svg>
+			</div>
+			<div class="desktop-user-meta">
+				<strong th:text="${operatorUsername ?: '운영기관 담당자'}">운영기관 담당자</strong>
+				<span>운영기관 포털</span>
+			</div>
 		</div>
 		<!--/* th:action이 POST 폼에 _csrf hidden 필드를 넣는다. */-->
 		<form class="operator-logout-form" th:action="@{/operator/logout}" action="/operator/logout" method="post">
