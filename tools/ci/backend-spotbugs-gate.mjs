@@ -42,7 +42,7 @@ const REVIEW_ISSUE_URL = /^https:\/\/github\.com\/AquilaXk\/easysubway-backend\/
 const POLICY_PATH = 'backend/quality/spotbugs-suppression-policy.json';
 const REVIEWED_ENGINE_DIGEST = 'c97898ba01f21977e5301dfecb5a1b46c7f5e65548028d1b49b7bcb86ef547ee';
 const FOUNDATION_IDENTITIES_DIGEST = '405bdc428a32ac1c642ff02900e6f5de2bb45a12362ae4a7477f01dcff6e5dd0';
-const REVIEWED_INPUT_DIGESTS = { engineClasspathDigest: '3e7e6a2c1cae35e8e755d359ee41a78fe06f421a2484c574489f3f0c23012974', javaLauncherDigest: '9cad3f2620d3ef2ed10b26f922af7e773d54fdaa05f615d6d6df014f3fec4155', classpathDigest: '2c24b240764bfc67c93a783fe96a93af54d37bfb2b2996dd32b1fe8fe370bdb6', pluginClasspathDigest: '37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570' };
+const REVIEWED_INPUT_DIGESTS = { engineClasspathDigest: '3e7e6a2c1cae35e8e755d359ee41a78fe06f421a2484c574489f3f0c23012974', javaLauncherDigest: '75fc4bd3b528a2058a94fa2249a620c73c0717d652e9a072be1e13ba2fcc10dc', classpathDigest: '2c24b240764bfc67c93a783fe96a93af54d37bfb2b2996dd32b1fe8fe370bdb6', pluginClasspathDigest: '37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570' };
 const FINDING_REASON = 'Exact current SpotBugs finding requires source-level review and remediation in Backend #4.';
 const FINDING_REMOVAL = 'Remove this entry when the finding disappears or Backend #4 records a root-approved exact terminal disposition.';
 const FINDING_TRIGGER = 'Review on any finding identity, source byte, analyzer toolchain, classpath, report schema, or owner-state change.';
@@ -50,7 +50,7 @@ const ISSUE4_TITLE = '[Build][Backend][P1] current SpotBugs findings 정리·enf
 const BUILD_SCRIPT_DIGEST = '6f1a4e25acf3fb8471aae04b210278c59902e942781977c38e6e0f4fe7c9cf09';
 // SpotBugs job의 Java·계약 staging 단계가 들어 있는 composite. 내용이 바뀌면 이 digest를 함께 갱신해야 gate가 통과한다.
 const SETUP_COMPOSITE_PATH = '.github/actions/backend-setup/action.yml';
-const SETUP_COMPOSITE_DIGEST = '3d18e5eeb8fb8c1d2f638e3daf5a01ad2178e866c3f8ac9fa128e6b683c91e77';
+const SETUP_COMPOSITE_DIGEST = '3a26a423b58734b95da542f3bc26cf22d6d3d5dc67b20ece98902094a598b8d4';
 const SPOTBUGS_TEST_TRIGGERS = ['test output becomes packaged/runtime', 'custom source set mixes test and production outputs', 'bootJar or image admits test classes', 'Gradle source-set/classpath semantics change'];
 const EXCLUSION_TRIGGERS = ['source byte change', 'class/member/annotation or responsibility change', 'plugin/JDK/task/source-set change', 'broader class/package Match', 'Backend #4 remediation'];
 const FINAL_REQUIREMENTS = ['ignoreFailures=false', 'FIX_REQUIRED count 0', 'every remaining finding has an exact terminal disposition'];
