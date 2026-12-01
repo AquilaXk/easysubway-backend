@@ -1,61 +1,53 @@
 package com.easysubway.report.application.service;
 
-import java.util.Arrays;
 import java.util.Objects;
 
-record FacilityReportPhotoAttachment(
-	String fileName,
-	String contentType,
-	byte[] storedBytes,
-	byte[] thumbnailBytes,
-	String sha256,
-	long sizeBytes
-) {
-	FacilityReportPhotoAttachment {
-		storedBytes = storedBytes == null ? null : storedBytes.clone();
-		thumbnailBytes = thumbnailBytes == null ? null : thumbnailBytes.clone();
+final class FacilityReportPhotoAttachment {
+
+	private final String fileName;
+	private final String contentType;
+	private final byte[] storedBytes;
+	private final byte[] thumbnailBytes;
+	private final String sha256;
+	private final long sizeBytes;
+
+	FacilityReportPhotoAttachment(
+		String fileName,
+		String contentType,
+		byte[] storedBytes,
+		byte[] thumbnailBytes,
+		String sha256,
+		long sizeBytes
+	) {
+		this.fileName = fileName;
+		this.contentType = contentType;
+		this.storedBytes = Objects.requireNonNull(storedBytes, "storedBytes").clone();
+		this.thumbnailBytes = Objects.requireNonNull(thumbnailBytes, "thumbnailBytes").clone();
+		this.sha256 = sha256;
+		this.sizeBytes = sizeBytes;
 	}
 
-	@Override
-	public byte[] storedBytes() {
-		return storedBytes == null ? null : storedBytes.clone();
+	String fileName() {
+		return fileName;
 	}
 
-	@Override
-	public byte[] thumbnailBytes() {
-		return thumbnailBytes == null ? null : thumbnailBytes.clone();
+	String contentType() {
+		return contentType;
 	}
 
-	@Override
-	public boolean equals(Object other) {
-		if (this == other) {
-			return true;
-		}
-		if (!(other instanceof FacilityReportPhotoAttachment that)) {
-			return false;
-		}
-		return sizeBytes == that.sizeBytes
-			&& Objects.equals(fileName, that.fileName)
-			&& Objects.equals(contentType, that.contentType)
-			&& Arrays.equals(storedBytes, that.storedBytes)
-			&& Arrays.equals(thumbnailBytes, that.thumbnailBytes)
-			&& Objects.equals(sha256, that.sha256);
+	byte[] storedBytes() {
+		return storedBytes.clone();
 	}
 
-	@Override
-	public int hashCode() {
-		int result = Objects.hash(fileName, contentType, sha256, sizeBytes);
-		result = 31 * result + Arrays.hashCode(storedBytes);
-		return 31 * result + Arrays.hashCode(thumbnailBytes);
+	byte[] thumbnailBytes() {
+		return thumbnailBytes.clone();
 	}
 
-	@Override
-	public String toString() {
-		return "FacilityReportPhotoAttachment[fileName=" + fileName
-			+ ", contentType=" + contentType
-			+ ", storedBytes=" + (storedBytes == null ? "null" : "bytes[" + storedBytes.length + "]")
-			+ ", thumbnailBytes=" + (thumbnailBytes == null ? "null" : "bytes[" + thumbnailBytes.length + "]")
-			+ ", sha256=" + sha256
-			+ ", sizeBytes=" + sizeBytes + "]";
+	String sha256() {
+		return sha256;
+	}
+
+	long sizeBytes() {
+		return sizeBytes;
 	}
 }

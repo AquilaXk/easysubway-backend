@@ -420,6 +420,20 @@ class JdbcFacilityReportRepositoryTest {
 	}
 
 	@Test
+	@DisplayName("처리시간 SQL은 방언별 표현식을 제공하고 기준 시각 이후 신고 건수를 집계한다")
+	void processingTimeSqlCoversDialectsAndCountReportsCreatedSince() {
+		assertThat(JdbcFacilityReportRepository.processingTimeSummarySql(JdbcFacilityReportRepository.DatabaseDialect.H2))
+			.contains("DATEDIFF('MICROSECOND'");
+		assertThat(JdbcFacilityReportRepository.processingTimeSummarySql(JdbcFacilityReportRepository.DatabaseDialect.POSTGRESQL))
+			.contains("EXTRACT(EPOCH FROM");
+
+		repository.saveReport(submittedReport("report-since-1", "anonymous-user-1", 8));
+		repository.saveReport(submittedReport("report-since-2", "anonymous-user-1", 10));
+		assertThat(repository.countReportsCreatedSince(LocalDateTime.of(2026, 6, 17, 9, 0)))
+			.isEqualTo(1L);
+	}
+
+	@Test
 	@DisplayName("사용자 데이터 삭제 요청은 검수 완료 신고의 검수 정보를 유지한다")
 	void anonymizeFacilityReportsByUserIdKeepsReviewedReportMetadata() {
 		repository.saveReport(submittedReport("report-0", "anonymous-user-2", 8));

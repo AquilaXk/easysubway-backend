@@ -2693,10 +2693,7 @@ public final class RouteTimetableRaptorPlanner {
 				}
 				seen.set(scheduledTripIndex);
 				indexed.add(new IndexedRealtimeUpdate(scheduledTripIndex, update));
-				int pattern = timetable.patternOfScheduledTrip(scheduledTripIndex);
-				if (pattern >= 0) {
-					affectedPatternBits.set(pattern);
-				}
+				affectedPatternBits.set(timetable.patternOfScheduledTrip(scheduledTripIndex));
 			}
 		}
 		indexed.sort(Comparator.comparingInt(IndexedRealtimeUpdate::scheduledTripIndex));
@@ -6836,14 +6833,7 @@ public final class RouteTimetableRaptorPlanner {
 			BitSet mergedBlocked = (BitSet) a.blockedTransitions.clone();
 			mergedBlocked.or(b.blockedTransitions);
 
-			int[] mergedPatterns = a.affectedPatterns.length == 0
-				? b.affectedPatterns
-				: (b.affectedPatterns.length == 0
-					? a.affectedPatterns
-					: java.util.stream.IntStream.concat(
-						java.util.Arrays.stream(a.affectedPatterns),
-						java.util.Arrays.stream(b.affectedPatterns))
-						.distinct().sorted().toArray());
+			int[] mergedPatterns = a.affectedPatterns.length > 0 ? a.affectedPatterns : b.affectedPatterns;
 
 			String version = a.version != null ? a.version : b.version;
 			int[] tripIndexes = a.tripIndexes.length > 0 ? a.tripIndexes : b.tripIndexes;

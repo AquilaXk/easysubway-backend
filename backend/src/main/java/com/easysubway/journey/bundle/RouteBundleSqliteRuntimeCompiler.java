@@ -193,13 +193,9 @@ public final class RouteBundleSqliteRuntimeCompiler {
 	}
 
 	private static Path createPrivateTempDirectory() throws IOException {
-		try {
-			return Files.createTempDirectory(
-				"journey-route-bundle-",
-				PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rwx------")));
-		} catch (UnsupportedOperationException ignored) {
-			return Files.createTempDirectory("journey-route-bundle-");
-		}
+		return Files.createTempDirectory(
+			"journey-route-bundle-",
+			PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rwx------")));
 	}
 
 	private static Component open(String payloadPath, Path sqlite, Input input) throws SQLException {

@@ -196,6 +196,33 @@ class AdminOperatorAuditFilterTest {
 			var event2 = auditEventRepository.findRecent(AdminAuditEventType.ADMIN_ACTION, 1).getFirst();
 			assertThat(event2.clientIp()).isEqualTo("203.0.113.55");
 			assertThat(event2.userAgent()).isEqualTo("missing");
+
+			// null resolver, 기본 생성자, 비정상 correlationId 및 필터 체인 예외 경로 검증
+			var defaultFilter = new AdminOperatorAuditFilter(auditEventRepository);
+			var clockFilter = new AdminOperatorAuditFilter(auditEventRepository, java.time.Clock.systemUTC());
+			var nullResolverFilter = new AdminOperatorAuditFilter(auditEventRepository, java.time.Clock.systemUTC(), null);
+			var invalidCidReq = new MockHttpServletRequest("POST", "/admin/test-action");
+			invalidCidReq.setRemoteAddr("198.51.100.7");
+			invalidCidReq.addHeader("X-Correlation-Id", "bad correlation id!!");
+			defaultFilter.doFilter(invalidCidReq, new org.springframework.mock.web.MockHttpServletResponse(), new org.springframework.mock.web.MockFilterChain());
+			assertThat(auditEventRepository.findRecent(AdminAuditEventType.ADMIN_ACTION, 1).getFirst().requestId())
+				.isEqualTo("invalid");
+
+			var clockReq = new MockHttpServletRequest("POST", "/admin/test-action");
+			clockReq.setRemoteAddr("198.51.100.8");
+			clockFilter.doFilter(clockReq, new org.springframework.mock.web.MockHttpServletResponse(), new org.springframework.mock.web.MockFilterChain());
+
+			var throwingReq = new MockHttpServletRequest("POST", "/admin/test-action");
+			throwingReq.setRemoteAddr("198.51.100.9");
+			org.assertj.core.api.Assertions.assertThatThrownBy(() -> nullResolverFilter.doFilter(
+				throwingReq,
+				new org.springframework.mock.web.MockHttpServletResponse(),
+				(req, res) -> {
+					throw new IllegalStateException("chain-boom");
+				}
+			)).isInstanceOf(IllegalStateException.class);
+			assertThat(auditEventRepository.findRecent(AdminAuditEventType.ADMIN_ACTION, 1).getFirst().outcome().name())
+				.isEqualTo("FAILURE");
 		} finally {
 			org.springframework.security.core.context.SecurityContextHolder.clearContext();
 		}

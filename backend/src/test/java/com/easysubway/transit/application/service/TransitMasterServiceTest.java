@@ -1469,4 +1469,12 @@ class TransitMasterServiceTest {
 			.extracting(item -> item.stationWithLines().station().id())
 			.contains("station-e5cf592cf355");
 	}
+
+	@Test
+	@DisplayName("노선 목록이 null인 StationWithLines는 노선 필터에 매칭되지 않는다")
+	void hasLineReturnsFalseWhenStationLinesAreNull() {
+		var station = service.getStation("station-sangnoksu").station();
+		assertThat(service.hasLine(new com.easysubway.transit.domain.StationWithLines(station, null), "seoul-4"))
+			.isFalse();
+	}
 }

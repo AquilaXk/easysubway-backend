@@ -1088,4 +1088,30 @@ class TransitMasterControllerTest {
 			.andExpect(jsonPath("$.data").doesNotExist())
 			.andExpect(jsonPath("$.message").value("이미 등록된 시설입니다."));
 	}
+
+	@Test
+	@DisplayName("노선 목록이 null인 역 요약도 빈 노선 배열로 안전하게 직렬화한다")
+	void adminStationsHandlesNullStationLinesDefensively() {
+		var queryUseCase = org.mockito.Mockito.mock(com.easysubway.transit.application.port.in.TransitMasterQueryUseCase.class);
+		var station = new com.easysubway.transit.domain.Station(
+			"station-null-lines",
+			"노선미등록",
+			"NoLines",
+			"수도권",
+			null,
+			null,
+			com.easysubway.transit.domain.DataQualityLevel.LEVEL_1,
+			com.easysubway.transit.domain.DataSourceType.OFFICIAL_FILE,
+			null,
+			true
+		);
+		org.mockito.Mockito.when(queryUseCase.countStationMasterDataByStationId()).thenReturn(java.util.Map.of());
+		org.mockito.Mockito.when(queryUseCase.searchStations(org.mockito.ArgumentMatchers.any()))
+			.thenReturn(java.util.List.of(new com.easysubway.transit.domain.StationWithLines(station, null)));
+
+		var controller = new TransitMasterController(queryUseCase, null);
+		var response = controller.adminStations(null, null);
+
+		assertThat(response.data()).singleElement().satisfies(summary -> assertThat(summary.lines()).isEmpty());
+	}
 }

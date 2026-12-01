@@ -275,6 +275,25 @@ class RouteBundlePublicationObjectFetcherTest {
 		assertEquals(1, client.requests().size());
 	}
 
+	@Test
+	void fetchedObjectUsesArrayContentEqualityHashCodeAndLengthOnlyToString() {
+		var a = new RouteBundlePublicationObjectFetcher.FetchedObject("manifest.json", "k/manifest.json", new byte[] {1, 2});
+		var same = new RouteBundlePublicationObjectFetcher.FetchedObject("manifest.json", "k/manifest.json", new byte[] {1, 2});
+		var diffPath = new RouteBundlePublicationObjectFetcher.FetchedObject("other.json", "k/manifest.json", new byte[] {1, 2});
+		var diffKey = new RouteBundlePublicationObjectFetcher.FetchedObject("manifest.json", "k/other.json", new byte[] {1, 2});
+		var diffBytes = new RouteBundlePublicationObjectFetcher.FetchedObject("manifest.json", "k/manifest.json", new byte[] {1, 3});
+
+		Object sameRef = a;
+		assertTrue(a.equals(sameRef));
+		assertEquals(a, same);
+		assertEquals(a.hashCode(), same.hashCode());
+		assertFalse(a.equals("not-a-fetched-object"));
+		assertFalse(a.equals(diffPath));
+		assertFalse(a.equals(diffKey));
+		assertFalse(a.equals(diffBytes));
+		assertTrue(a.toString().contains("bytes=bytes[2]"));
+	}
+
 	private static RouteBundleCurrentKeyVerifier.VerifiedPublicationDescriptorSignature verifiedDescriptor(
 		List<Long> sizes) {
 		var descriptor = mock(RouteBundlePublicationDescriptor.class);

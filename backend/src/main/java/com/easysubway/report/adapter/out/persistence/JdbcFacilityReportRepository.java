@@ -431,7 +431,21 @@ public class JdbcFacilityReportRepository implements
 
 	@Override
 	public ReportProcessingTimeSummary loadReportProcessingTimeSummary() {
-		String sql = databaseDialect == DatabaseDialect.H2
+		return Objects.requireNonNull(jdbcTemplate.queryForObject(
+			processingTimeSummarySql(databaseDialect),
+			(resultSet, rowNumber) -> {
+				long reviewedCount = resultSet.getLong("reviewed_count");
+				if (reviewedCount == 0L) {
+					return ReportProcessingTimeSummary.empty();
+				}
+				long totalMinutes = resultSet.getLong("total_minutes");
+				return new ReportProcessingTimeSummary(reviewedCount, totalMinutes / reviewedCount);
+			}
+		));
+	}
+
+	static String processingTimeSummarySql(DatabaseDialect dialect) {
+		return dialect == DatabaseDialect.H2
 			? """
 				SELECT COUNT(*) AS reviewed_count,
 					COALESCE(SUM(CAST(DATEDIFF('MICROSECOND', created_at, reviewed_at) / 60000000 AS BIGINT)), 0) AS total_minutes
@@ -446,20 +460,6 @@ public class JdbcFacilityReportRepository implements
 				WHERE reviewed_at IS NOT NULL
 					AND reviewed_at >= created_at
 				""";
-		return Objects.requireNonNull(jdbcTemplate.query(
-			sql,
-			(ResultSetExtractor<ReportProcessingTimeSummary>) resultSet -> {
-				if (!resultSet.next()) {
-					return ReportProcessingTimeSummary.empty();
-				}
-				long reviewedCount = resultSet.getLong("reviewed_count");
-				if (reviewedCount == 0L) {
-					return ReportProcessingTimeSummary.empty();
-				}
-				long totalMinutes = resultSet.getLong("total_minutes");
-				return new ReportProcessingTimeSummary(reviewedCount, totalMinutes / reviewedCount);
-			}
-		));
 	}
 
 	@Override
@@ -1170,7 +1170,7 @@ public class JdbcFacilityReportRepository implements
 		return dialect == null ? DatabaseDialect.POSTGRESQL : dialect;
 	}
 
-	private enum DatabaseDialect {
+	enum DatabaseDialect {
 		POSTGRESQL,
 		H2
 	}

@@ -174,6 +174,11 @@ class OperatorAccessibilityReportControllerTest {
 			org.assertj.core.api.Assertions.assertThat(sheet.getRow(7).getCell(2).getStringCellValue())
 				.isEqualTo("'-1+1");
 		}
+
+		var nullScoreRow = new OperatorAccessibilityReportView.StationAccessibilityScoreRow("상록수", "수도권", 50, null);
+		var nullPriorityRow = new OperatorAccessibilityReportView.AccessibilityImprovementPriorityRow("상록수", "승강기", 40, null);
+		org.assertj.core.api.Assertions.assertThat(nullScoreRow.reasonText()).isEmpty();
+		org.assertj.core.api.Assertions.assertThat(nullPriorityRow.reasonText()).isEmpty();
 	}
 
 	@Test

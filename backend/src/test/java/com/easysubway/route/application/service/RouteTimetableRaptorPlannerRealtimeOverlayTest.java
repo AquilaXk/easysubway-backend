@@ -649,5 +649,41 @@ class RouteTimetableRaptorPlannerRealtimeOverlayTest {
 		assertThat(RouteTimetableRaptorPlanner.RealtimeOverlay.combine(emptyAvail, null)).isSameAs(emptyAvail);
 		assertThat(RouteTimetableRaptorPlanner.RealtimeOverlay.combine(
 			blocked, RouteTimetableRaptorPlanner.RealtimeOverlay.empty())).isSameAs(blocked);
+
+		// 두 overlay 모두 trip update를 가지면 combine이 fail-closed 거부한다.
+		var tripOverlayA = planner.compileRealtimeOverlay(compiled, updates(
+			new TimetableRealtimeUpdate("trip-express", 60, 60, false, "snapshot-a", OBSERVED_AT)));
+		var tripOverlayB = planner.compileRealtimeOverlay(compiled, updates(
+			new TimetableRealtimeUpdate("trip-local", 60, 60, false, "snapshot-b", OBSERVED_AT)));
+		assertThatThrownBy(() -> RouteTimetableRaptorPlanner.RealtimeOverlay.combine(tripOverlayA, tripOverlayB))
+			.isInstanceOf(IllegalArgumentException.class);
+		assertThat(RouteTimetableRaptorPlanner.RealtimeOverlay.combine(tripOverlayA, blocked).affectsPattern(
+			compiled.patternOfScheduledTrip(compiled.uniqueScheduledTripIndex("trip-express")))).isTrue();
+		assertThat(RouteTimetableRaptorPlanner.RealtimeOverlay.combine(blocked, tripOverlayA).affectsPattern(
+			compiled.patternOfScheduledTrip(compiled.uniqueScheduledTripIndex("trip-express")))).isTrue();
+
+		// arrivalDelta < departureDelta(조기 도착) 실시간 갱신이 profile 하한을 실제 최소 주행시간 이하로 낮춘다.
+		var overtakingCompiled = planner.compile(nonOvertakingTimetable());
+		int originIdx = overtakingCompiled.stationIndex("station-a");
+		int destIdx = overtakingCompiled.stationIndex("station-b");
+		int[] staticLb = RouteTimetableRaptorPlanner.computeProfileLowerBounds(
+			overtakingCompiled, destIdx, List.of());
+		var speedupOverlay = planner.compileRealtimeOverlay(overtakingCompiled, updates(
+			new TimetableRealtimeUpdate("trip-first", -120, 0, false, "snapshot-fast-1", OBSERVED_AT),
+			new TimetableRealtimeUpdate("trip-second", -30, 0, false, "snapshot-fast-2", OBSERVED_AT)
+		));
+		var cancelAndDelayOverlay = planner.compileRealtimeOverlay(compiled, updates(
+			new TimetableRealtimeUpdate("trip-express", 0, 0, true, "snapshot-cancel", OBSERVED_AT),
+			new TimetableRealtimeUpdate("trip-local", 30, 30, false, "snapshot-delay", OBSERVED_AT)
+		));
+		int[] adjustedLb = RouteTimetableRaptorPlanner.computeProfileLowerBounds(
+			overtakingCompiled, destIdx, List.of(speedupOverlay));
+		assertThat(adjustedLb[originIdx]).isEqualTo(staticLb[originIdx] - 120);
+		int[] fromOriginLb = RouteTimetableRaptorPlanner.computeProfileLowerBoundsFrom(
+			overtakingCompiled, originIdx, List.of(speedupOverlay));
+		assertThat(fromOriginLb[destIdx]).isEqualTo(staticLb[originIdx] - 120);
+		int[] nonSpeedupLb = RouteTimetableRaptorPlanner.computeProfileLowerBounds(
+			compiled, compiled.stationIndex("station-b"), List.of(cancelAndDelayOverlay));
+		assertThat(nonSpeedupLb[compiled.stationIndex("station-a")]).isGreaterThan(0);
 	}
 }

@@ -250,7 +250,7 @@ public class JdbcPushNotificationOutboxRepository implements
 			}
 			int[] counts = jdbcTemplate.batchUpdate(insertSql, batchArgs);
 			for (int index = 0; index < chunk.size(); index++) {
-				if (counts[index] == 0) {
+				if (counts[index] <= 0) {
 					conflictedIds.add(chunk.get(index).notificationId());
 				}
 			}

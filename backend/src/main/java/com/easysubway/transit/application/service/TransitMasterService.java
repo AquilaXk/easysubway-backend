@@ -665,7 +665,7 @@ public class TransitMasterService implements TransitMasterQueryUseCase, TransitM
 		return StationLineSummary.of(line, stationLine);
 	}
 
-	private boolean hasLine(StationWithLines station, String lineId) {
+	boolean hasLine(StationWithLines station, String lineId) {
 		if (lineId == null || lineId.isBlank()) {
 			return true;
 		}
