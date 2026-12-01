@@ -1315,7 +1315,7 @@ class RouteSearchServiceTest {
 	@DisplayName("역 내부 Dijkstra 후보는 경로 리스트를 보관하지 않는다")
 	void internalRouteCandidateDoesNotCarryPathList() {
 		Class<?> candidateType = java.util.Arrays.stream(RouteSearchService.class.getDeclaredClasses())
-			.filter(type -> type.getSimpleName().equals("InternalRouteCandidate"))
+			.filter(type -> type.getSimpleName().equals("InternalRouteCandidate")) // NOSONAR java:S1872 -- structural reflection check on private nested record
 			.findFirst()
 			.orElseThrow();
 

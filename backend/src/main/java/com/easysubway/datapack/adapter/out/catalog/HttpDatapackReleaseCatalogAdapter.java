@@ -51,7 +51,7 @@ public final class HttpDatapackReleaseCatalogAdapter implements DatapackReleaseC
 		.enable(JsonNodeFeature.USE_BIG_DECIMAL_FOR_FLOATS)
 		.disable(JsonNodeFeature.STRIP_TRAILING_BIGDECIMAL_ZEROES)
 		.build();
-	private static final Duration TIMEOUT = Duration.ofSeconds(10);
+	private static final Duration DEFAULT_TIMEOUT = Duration.ofSeconds(10);
 	private static final int MAX_CATALOG_BYTES = 1024 * 1024;
 	private static final BigDecimal MAX_SAFE_CANONICAL_NUMBER = new BigDecimal("9007199254740991");
 	private static final BigDecimal MIN_SAFE_CANONICAL_NUMBER = MAX_SAFE_CANONICAL_NUMBER.negate();
@@ -69,10 +69,10 @@ public final class HttpDatapackReleaseCatalogAdapter implements DatapackReleaseC
 		@Value("${easysubway.datapack.next-signing-public-key-pem:}") String nextPublicKeyPem,
 		@Value("${easysubway.datapack.next-signing-key-id:}") String nextKeyId) {
 		this(
-			HttpClient.newBuilder().connectTimeout(TIMEOUT).build(),
+			HttpClient.newBuilder().connectTimeout(DEFAULT_TIMEOUT).build(),
 			baseUrl,
 			configuredTrustedKeys(publicKeyPem, keyId, nextPublicKeyPem, nextKeyId),
-			TIMEOUT);
+			DEFAULT_TIMEOUT);
 	}
 
 	public HttpDatapackReleaseCatalogAdapter(String baseUrl, String publicKeyPem, String keyId) {
@@ -80,7 +80,7 @@ public final class HttpDatapackReleaseCatalogAdapter implements DatapackReleaseC
 	}
 
 	HttpDatapackReleaseCatalogAdapter(HttpClient httpClient, String baseUrl, String publicKeyPem, String keyId) {
-		this(httpClient, baseUrl, publicKeyPem, keyId, TIMEOUT);
+		this(httpClient, baseUrl, publicKeyPem, keyId, DEFAULT_TIMEOUT);
 	}
 
 	HttpDatapackReleaseCatalogAdapter(
@@ -104,7 +104,7 @@ public final class HttpDatapackReleaseCatalogAdapter implements DatapackReleaseC
 		this.httpClient = httpClient;
 		this.baseUrl = baseUrl == null ? "" : baseUrl.replaceFirst("/+$", "");
 		this.trustedKeysById = buildTrustedKeysById(trustedKeys);
-		this.timeout = timeout == null ? TIMEOUT : timeout;
+		this.timeout = timeout == null ? DEFAULT_TIMEOUT : timeout;
 	}
 
 	private static List<TrustedSigningKey> configuredTrustedKeys(
@@ -361,7 +361,7 @@ public final class HttpDatapackReleaseCatalogAdapter implements DatapackReleaseC
 	 */
 	private static BigDecimal shortestRoundTripDecimal(double value) {
 		if (value == 0) return BigDecimal.ZERO;
-		var exact = new BigDecimal(value);
+		var exact = new BigDecimal(value); // NOSONAR java:S2111 -- exact IEEE-754 binary value required for ECMAScript shortest round-trip decimal
 		for (int precision = 1; precision <= 17; precision += 1) {
 			var candidate = exact.round(new MathContext(precision, RoundingMode.HALF_EVEN));
 			if (candidate.doubleValue() == value) return candidate;

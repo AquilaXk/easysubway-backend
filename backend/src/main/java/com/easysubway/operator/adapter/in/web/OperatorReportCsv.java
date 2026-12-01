@@ -35,15 +35,22 @@ final class OperatorReportCsv {
 		csv.append("\r\n");
 	}
 
-	static String field(String value) {
+	static String sanitizeFormulaCell(String value) {
 		if (value == null || value.isEmpty()) {
 			return "";
 		}
-		String guarded = value;
 		char first = value.charAt(0);
 		if (first == '=' || first == '+' || first == '-' || first == '@'
 			|| first == '\t' || first == '\r' || first == '\n') {
-			guarded = "'" + value;
+			return "'" + value;
+		}
+		return value;
+	}
+
+	static String field(String value) {
+		String guarded = sanitizeFormulaCell(value);
+		if (guarded.isEmpty()) {
+			return "";
 		}
 		if (guarded.indexOf(',') >= 0
 			|| guarded.indexOf('"') >= 0

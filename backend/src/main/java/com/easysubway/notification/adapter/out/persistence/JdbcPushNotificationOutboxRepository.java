@@ -20,7 +20,10 @@ import java.time.Duration;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import javax.sql.DataSource;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -182,6 +185,8 @@ public class JdbcPushNotificationOutboxRepository implements
 		);
 	}
 
+	private static final int BULK_BATCH_CHUNK_SIZE = 500;
+
 	@Override
 	public PushNotification savePendingPushNotificationIfAbsent(PushNotification notification) {
 		if (insertPendingPushNotificationIfAbsent(notification) > 0) {
@@ -189,6 +194,110 @@ public class JdbcPushNotificationOutboxRepository implements
 		}
 		return loadPushNotification(notification.notificationId())
 			.orElse(notification);
+	}
+
+	@Override
+	public List<PushNotification> savePendingPushNotificationsIfAbsent(List<PushNotification> notifications) {
+		if (notifications == null || notifications.isEmpty()) {
+			return List.of();
+		}
+		if (notifications.size() == 1) {
+			return List.of(savePendingPushNotificationIfAbsent(notifications.getFirst()));
+		}
+		String insertSql = databaseDialect == DatabaseDialect.H2
+			? """
+				INSERT INTO push_notification_outbox (
+					notification_id, user_id, platform, device_token, notification_type,
+					title, body, status, failure_reason, processing_claimed_at, created_at
+				)
+				SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
+				WHERE NOT EXISTS (
+					SELECT 1 FROM push_notification_outbox WHERE notification_id = ?
+				)
+				"""
+			: """
+				INSERT INTO push_notification_outbox (
+					notification_id, user_id, platform, device_token, notification_type,
+					title, body, status, failure_reason, processing_claimed_at, created_at
+				)
+				VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+				ON CONFLICT (notification_id) DO NOTHING
+				""";
+		List<String> conflictedIds = new ArrayList<>();
+		for (int start = 0; start < notifications.size(); start += BULK_BATCH_CHUNK_SIZE) {
+			List<PushNotification> chunk = notifications.subList(
+				start, Math.min(start + BULK_BATCH_CHUNK_SIZE, notifications.size()));
+			List<Object[]> batchArgs = new ArrayList<>(chunk.size());
+			for (PushNotification notification : chunk) {
+				if (databaseDialect == DatabaseDialect.H2) {
+					batchArgs.add(new Object[] {
+						notification.notificationId(),
+						notification.userId(),
+						notification.platform().name(),
+						notification.deviceToken(),
+						notification.type().name(),
+						notification.title(),
+						notification.body(),
+						notification.status().name(),
+						notification.failureReason(),
+						null,
+						notification.createdAt(),
+						notification.notificationId()
+					});
+				} else {
+					batchArgs.add(pushNotificationParameters(notification));
+				}
+			}
+			int[] counts = jdbcTemplate.batchUpdate(insertSql, batchArgs);
+			for (int index = 0; index < chunk.size(); index++) {
+				if (counts[index] == 0) {
+					conflictedIds.add(chunk.get(index).notificationId());
+				}
+			}
+		}
+		if (conflictedIds.isEmpty()) {
+			return List.copyOf(notifications);
+		}
+		Map<String, PushNotification> existingById = new LinkedHashMap<>(conflictedIds.size());
+		for (PushNotification existing : loadPushNotificationsByIds(conflictedIds)) {
+			existingById.put(existing.notificationId(), existing);
+		}
+		List<PushNotification> resolved = new ArrayList<>(notifications.size());
+		for (PushNotification notification : notifications) {
+			resolved.add(existingById.getOrDefault(notification.notificationId(), notification));
+		}
+		return resolved;
+	}
+
+	@Override
+	public int resetFailedPushNotificationsToPending(List<PushNotification> failedNotifications) {
+		if (failedNotifications == null || failedNotifications.isEmpty()) {
+			return 0;
+		}
+		List<String> ids = new ArrayList<>(failedNotifications.size());
+		for (PushNotification notification : failedNotifications) {
+			if (notification != null && notification.status() == PushNotificationStatus.FAILED) {
+				ids.add(notification.notificationId());
+			}
+		}
+		if (ids.isEmpty()) {
+			return 0;
+		}
+		int totalUpdated = 0;
+		for (int start = 0; start < ids.size(); start += BULK_BATCH_CHUNK_SIZE) {
+			List<String> chunk = ids.subList(start, Math.min(start + BULK_BATCH_CHUNK_SIZE, ids.size()));
+			String placeholders = String.join(", ", Collections.nCopies(chunk.size(), "?"));
+			List<Object> params = new ArrayList<>(chunk.size() + 2);
+			params.add(PushNotificationStatus.PENDING.name());
+			params.add(PushNotificationStatus.FAILED.name());
+			params.addAll(chunk);
+			totalUpdated += jdbcTemplate.update(
+				"UPDATE push_notification_outbox SET status = ?, failure_reason = NULL, "
+					+ "processing_claimed_at = NULL WHERE status = ? AND notification_id IN (" + placeholders + ")",
+				params.toArray()
+			);
+		}
+		return totalUpdated;
 	}
 
 	@Override

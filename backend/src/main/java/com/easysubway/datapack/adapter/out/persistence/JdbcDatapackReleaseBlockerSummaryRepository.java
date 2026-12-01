@@ -278,7 +278,7 @@ public class JdbcDatapackReleaseBlockerSummaryRepository implements DatapackRele
 			(resultSet, rowNumber) -> resultSet.getObject("freshness_expires_at", LocalDateTime.class),
 			snapshotIds.toArray()
 		);
-		long missingSnapshotBlockers = snapshotIds.size() - expiresAtValues.size();
+		long missingSnapshotBlockers = (long) snapshotIds.size() - expiresAtValues.size();
 		return missingSnapshotBlockers + expiresAtValues.stream()
 			.filter(expiresAt -> DatapackFreshness.isStale(evaluationAt, expiresAt))
 			.count();

@@ -1177,6 +1177,10 @@ class JourneyProductionConfigurationTest {
 		assertThat(prodProps).isNotNull();
 		assertThat(prodProps.getProperty("easysubway.journey.facility-status.required"))
 			.isEqualTo("${EASYSUBWAY_JOURNEY_FACILITY_STATUS_REQUIRED:true}");
+		assertThat(baseProps.getProperty("management.server.port"))
+			.isEqualTo("${EASYSUBWAY_MANAGEMENT_PORT:}");
+		assertThat(prodProps.getProperty("management.server.port"))
+			.isEqualTo("${EASYSUBWAY_MANAGEMENT_PORT}");
 	}
 
 	private static com.easysubway.route.application.service.RaptorRouteBundleRuntimeView canaryRuntimeView(

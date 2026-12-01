@@ -14,6 +14,7 @@ import com.easysubway.report.domain.ReportProcessingTimeSummary;
 import com.easysubway.user.application.port.out.AnonymizeUserFacilityReportPort;
 import java.time.Duration;
 import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.HashMap;
@@ -162,7 +163,10 @@ public class InMemoryFacilityReportRepository implements
 		List<Long> processingMinutes = reports.values()
 			.stream()
 			.filter(report -> report.reviewedAt() != null)
-			.map(report -> Duration.between(report.createdAt(), report.reviewedAt()).toMinutes())
+			.map(report -> Duration.between(
+				report.createdAt().toInstant(ZoneOffset.UTC),
+				report.reviewedAt().toInstant(ZoneOffset.UTC)
+			).toMinutes())
 			.filter(minutes -> minutes >= 0)
 			.toList();
 		if (processingMinutes.isEmpty()) {

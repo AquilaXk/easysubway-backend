@@ -36,7 +36,7 @@ test('tracked tests and policy are self-contained reviewed inventory evidence', 
   assert.doesNotMatch(testSource, new RegExp(['easysubway', 'backend', '35', '31323747558'].join('-')));
   assert.match(gateSource, /classpathDigest: '2c24b240764bfc67c93a783fe96a93af54d37bfb2b2996dd32b1fe8fe370bdb6'/);
   const tracked = JSON.parse(readFileSync(new URL('../../backend/quality/spotbugs-suppression-policy.json', import.meta.url), 'utf8'));
-  assert.equal(digest(readFileSync(new URL('../../backend/quality/spotbugs-suppression-policy.json', import.meta.url))), 'b0449bc212ad4afe5789a55580d6b5ab89ebd1c8205fd98862d05f92bde5c45d');
+  assert.equal(digest(readFileSync(new URL('../../backend/quality/spotbugs-suppression-policy.json', import.meta.url))), 'caca8b1f2be67418cdd16965b3ea1216cf84e38d0f905615d46ab849cc4f1c4b');
   assert.equal(digest(JSON.stringify(tracked.findings.map(({ identity, rebinding }) => rebinding?.foundationIdentity ?? identity))), '405bdc428a32ac1c642ff02900e6f5de2bb45a12362ae4a7477f01dcff6e5dd0');
   assert.equal(tracked.findings[0].identity, '5994a5bb6b4c75a7ae92a4c62d5cb7d3b831c38f264e93c2699ed4e94ed2219e');
   assert.equal(tracked.findings.at(-1).identity, '33589339d5de1740438fbf4e4cd8c74505c776de053b876f93ffe140078bfae4');
@@ -541,14 +541,14 @@ test('Backend #234 route search service constructor dispositions are exact', () 
   assert.equal((excludeFilter.match(/<Match>/g) ?? []).length, 67);
   const source = readFileSync(new URL('../../backend/src/main/java/com/easysubway/route/application/service/RouteSearchService.java', import.meta.url), 'utf8');
   assert.match(source, /private static SaveRouteFeedbackPort requireFeedbackPort\(SaveRouteSearchPort saveRouteSearchPort\)/u);
-  assert.equal(digest(source), '0c2741ea79fcdaf1785bba23f93476ed1ef17bf9541d0354118e592e08a5eb96');
+  assert.equal(digest(source), '0257ef3d2e9036463b2196d869bc2200b19a071514d90d503b9fcd5bb5033174');
   for (const [foundationIdentity, previousIdentity, identity] of [
-    ['093896db4fadc5fbfaa8fc5945bc3c29c10581f6e502c2512fccedb7d565e2ba', 'c760d63255714aee98d9a6c24449b2f7322bb24de6db2dd0c3ce37fef893d05f', 'c1651aaa0b976cbe217437d4d45b46e33272f705b97344f8aee70dc00db52ad2'],
-    ['1528f735d8a2cb23c9c50e1a275d74b716652415a7c8b0cdc1acb23e537121a9', '198b88845e7e1745476a69f37679aefda4ca75b7a9e7c36b1edcf215a7746855', '6d363e7038fda11a8b656c025553c23317f420734899083016376d3933e15037'],
-    ['167a8027f32711e02e2d3c0b09bc9c0e70dd4ca47b7febbc3f2d51f2b361bad3', '1e7f58ec5e3b2be1562b77de834fb8f403677bb7216fa409e2d53f1ad1de0781', '379b0d6e59c8952df45d8aca6fed090aa493e26047eb26faa301c3098500eed9'],
+    ['093896db4fadc5fbfaa8fc5945bc3c29c10581f6e502c2512fccedb7d565e2ba', 'c1651aaa0b976cbe217437d4d45b46e33272f705b97344f8aee70dc00db52ad2', '3531d350aa7952e8e5c785b665ae4b757d9d96912870484b978347747aadf833'],
+    ['1528f735d8a2cb23c9c50e1a275d74b716652415a7c8b0cdc1acb23e537121a9', '6d363e7038fda11a8b656c025553c23317f420734899083016376d3933e15037', '9278d36ef5f0f634ee294f6405cc8c695b56c0ed20d6fd7b05d2d7a9f66da4fd'],
+    ['167a8027f32711e02e2d3c0b09bc9c0e70dd4ca47b7febbc3f2d51f2b361bad3', '379b0d6e59c8952df45d8aca6fed090aa493e26047eb26faa301c3098500eed9', '0e1c608cc4bb365e46dac3ac1637db8216e0fc2fcd611ba3a1029ecb0574a340'],
   ]) {
     const finding = tracked.findings.find((candidate) => candidate.identity === identity);
-    assert.deepEqual([finding.sourceSha256, finding.rebinding], ['0c2741ea79fcdaf1785bba23f93476ed1ef17bf9541d0354118e592e08a5eb96', { foundationIdentity, previousIdentity, reviewIssueUrl: 'https://github.com/AquilaXk/easysubway-backend/issues/534', reason: 'Backend #534 replaces the JVM-default-zone clock fallback with a UTC clock and stamps business dates in the Korean time zone inside the existing constructor and method bodies only; the constructor signature, injected collaborators, and fail-fast initialization are unchanged, so the reviewed suppression decision still holds.' }]);
+    assert.deepEqual([finding.sourceSha256, finding.rebinding], ['0257ef3d2e9036463b2196d869bc2200b19a071514d90d503b9fcd5bb5033174', { foundationIdentity, previousIdentity, reviewIssueUrl: 'https://github.com/AquilaXk/easysubway-backend/issues/534', reason: 'Remediation commit updated method bodies only in com.easysubway.route.application.service.RouteSearchService without changing constructor signature or fail-fast initialization; existing CT_CONSTRUCTOR_THROW suppression remains valid.' }]);
   }
   assert.match(source, /throw new IllegalArgumentException\("경로 피드백 저장 포트가 필요합니다\."\);/u);
   assert.deepEqual(reconcileLedger(tracked, tracked.findings.filter(({ disposition }) => disposition === 'FIX_REQUIRED')), { ledgerTotal: 195, reported: 0, fixRequired: 0, fixed: 129, falsePositiveExactSuppression: 64, acceptedBoundedRisk: 2, generatedOrNonOwnedExclusion: 0, unclassified: 0, missing: 0, duplicate: 0, stale: 0 });
@@ -660,7 +660,7 @@ test('Backend #110 datapack projection is exact', () => {
   const datapack = tracked.findings.filter(({ sourcePath }) => sourcePath.includes('/datapack/'));
   assert.equal(datapack.length, 26);
   assert.equal(new Set(datapack.map(({ sourcePath }) => sourcePath)).size, 14);
-  assert.equal(digest(`${JSON.stringify(datapack.map(({ identity }) => identity))}\n`), '509a8401e373edf24e3ed9c9e969d6ac9f750fa7f7946f2eecc4ace3e9f5bf71');
+  assert.equal(digest(`${JSON.stringify(datapack.map(({ identity }) => identity))}\n`), 'd78a61386376a622a185b930c4e757ec140e14508f20dceafc60c601136f02d3');
   const callbackServiceSource = readFileSync(new URL('../../backend/src/main/java/com/easysubway/datapack/application/service/DatapackReleaseCallbackService.java', import.meta.url), 'utf8');
   assert.equal(digest(callbackServiceSource), '4315d4f891f2d310e249c9e14ad5f5556e8a55c11665351d3da3641906e7d604');
   const callbackServiceReason = 'Backend #456 adds the git-origin release callback observation path inside existing methods only; the constructor signature, injected collaborators, and fail-fast initialization are unchanged, so the reviewed suppression decision still holds.';
@@ -787,7 +787,7 @@ test('Backend #116 remaining non-realtime projection is exact', () => {
   const partition = tracked.findings.filter(({ sourcePath }) => admittedPaths.has(sourcePath));
   assert.equal(partition.length, 34);
   assert.equal(new Set(partition.map(({ sourcePath }) => sourcePath)).size, 21);
-  assert.equal(digest(`${JSON.stringify(partition.map(({ identity }) => identity))}\n`), '646457f5b20e33cc99058eec0f22cfe5d7d6d1f23aebb400d6a81b03cdb6ea32');
+  assert.equal(digest(`${JSON.stringify(partition.map(({ identity }) => identity))}\n`), '5a8201edc2af8441f7f9d851a6194162ee601dd3346bcc5c0f380640e3cd67d8');
   assert.equal(partition.filter(({ disposition }) => disposition === 'FIXED').length, 13);
   assert.equal(partition.filter(({ disposition }) => disposition === 'FALSE_POSITIVE_EXACT_SUPPRESSION').length, 21);
   assert.deepEqual(reconcileLedger(tracked, tracked.findings.filter(({ disposition }) => disposition === 'FIX_REQUIRED')), { ledgerTotal: 195, reported: 0, fixRequired: 0, fixed: 129, falsePositiveExactSuppression: 64, acceptedBoundedRisk: 2, generatedOrNonOwnedExclusion: 0, unclassified: 0, missing: 0, duplicate: 0, stale: 0 });

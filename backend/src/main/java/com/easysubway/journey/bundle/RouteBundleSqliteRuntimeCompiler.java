@@ -33,6 +33,7 @@ import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.attribute.PosixFilePermissions;
 import java.nio.file.StandardOpenOption;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -136,7 +137,7 @@ public final class RouteBundleSqliteRuntimeCompiler {
 		Path directory = null;
 		var components = new ArrayList<Component>();
 		try {
-			directory = Files.createTempDirectory("journey-route-bundle-");
+			directory = createPrivateTempDirectory();
 			long decompressedBytes = 0;
 			for (String payloadPath : List.of(TOPOLOGY_PATH, TIMETABLE_PATH, ACCESSIBILITY_PATH, FARE_PATH)) {
 				Path sqlite = directory.resolve(payloadPath.substring("payload/".length()).replace(".zst", ""));
@@ -188,6 +189,16 @@ public final class RouteBundleSqliteRuntimeCompiler {
 			if (!rows.next() || !"3.53.2".equals(rows.getString(1)) || rows.next()) {
 				throw new IllegalStateException("SQLite runtime version mismatch");
 			}
+		}
+	}
+
+	private static Path createPrivateTempDirectory() throws IOException {
+		try {
+			return Files.createTempDirectory(
+				"journey-route-bundle-",
+				PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rwx------")));
+		} catch (UnsupportedOperationException ignored) {
+			return Files.createTempDirectory("journey-route-bundle-");
 		}
 	}
 

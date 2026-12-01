@@ -9,6 +9,7 @@ import com.easysubway.notification.application.port.out.SearchPushNotificationOu
 import com.easysubway.notification.domain.PushNotification;
 import com.easysubway.notification.domain.PushNotificationResendResult;
 import com.easysubway.notification.domain.PushNotificationStatus;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.LinkedHashSet;
 import java.util.Map;
@@ -49,19 +50,18 @@ public class PushNotificationResendService implements PushNotificationResendUseC
 		Map<String, PushNotification> byId = searchPushNotificationOutboxPort.loadPushNotificationsByIds(ids).stream()
 			.collect(Collectors.toMap(PushNotification::notificationId, Function.identity(), (first, second) -> first));
 
-		// 멱등: 실패 상태였던 건만 대기(PENDING)로 되돌린다(성공·대기·처리중·없는 건은 건너뜀).
+		// 멱등: 실패 상태였던 건만 대기(PENDING)로 배치 되돌림(성공·대기·처리중·없는 건은 건너뜀).
+		List<PushNotification> failedNotifications = new ArrayList<>();
 		Set<String> affectedUserIds = new LinkedHashSet<>();
-		int resent = 0;
 		for (String id : ids) {
 			PushNotification notification = byId.get(id);
 			if (notification == null || notification.status() != PushNotificationStatus.FAILED) {
 				continue;
 			}
-			savePushNotificationOutboxPort.savePushNotification(
-				notification.withStatus(PushNotificationStatus.PENDING));
+			failedNotifications.add(notification);
 			affectedUserIds.add(notification.userId());
-			resent++;
 		}
+		int resent = savePushNotificationOutboxPort.resetFailedPushNotificationsToPending(failedNotifications);
 
 		// 되돌린 건을 즉시 전달 시도한다(기존 배송 유스케이스 재사용). 발송 어댑터 미설정 시 다시 실패로 남는다.
 		for (String userId : affectedUserIds) {

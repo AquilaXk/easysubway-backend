@@ -52,16 +52,16 @@
 						<p class="command-palette-hint">메뉴 이름, 역명, 노선, 제보 ID를 입력해 빠르게 이동하세요.</p>
 						<div class="command-palette-quick-section" th:if="${adminProgramIds != null}">
 							<span class="command-palette-quick-label">바로 가기</span>
-							<div class="command-palette-quick" role="list">
-								<a role="listitem" th:if="${adminProgramIds.contains('a-dashboard')}" th:href="@{/admin/dashboard/page}">통합 대시보드</a>
-								<a role="listitem" th:if="${adminProgramIds.contains('a-reports')}" th:href="@{/admin/reports/page}">제보 확인 대기열</a>
-								<a role="listitem" th:if="${adminProgramIds.contains('a-stations')}" th:href="@{/admin/stations/page}">역 목록</a>
-								<a role="listitem" th:if="${adminProgramIds.contains('a-datapack-facility-evidence')}" th:href="@{/admin/datapack/facility-evidence/page}">시설 근거 검토</a>
-								<a role="listitem" th:if="${adminProgramIds.contains('a-datapack-pipeline')}" th:href="@{/admin/datapack/pipeline/page}">파이프라인 개요</a>
-								<a role="listitem" th:if="${adminProgramIds.contains('a-incidents')}" th:href="@{/admin/incidents/page}">장애관리</a>
-								<a role="listitem" th:if="${adminProgramIds.contains('a-batches')}" th:href="@{/admin/batches/page}">배치 운영</a>
-								<a role="listitem" th:if="${adminProgramIds.contains('a-audits')}" th:href="@{/admin/audits/page}">관리자 감사</a>
-							</div>
+							<ul class="command-palette-quick">
+								<li th:if="${adminProgramIds.contains('a-dashboard')}"><a th:href="@{/admin/dashboard/page}">통합 대시보드</a></li>
+								<li th:if="${adminProgramIds.contains('a-reports')}"><a th:href="@{/admin/reports/page}">제보 확인 대기열</a></li>
+								<li th:if="${adminProgramIds.contains('a-stations')}"><a th:href="@{/admin/stations/page}">역 목록</a></li>
+								<li th:if="${adminProgramIds.contains('a-datapack-facility-evidence')}"><a th:href="@{/admin/datapack/facility-evidence/page}">시설 근거 검토</a></li>
+								<li th:if="${adminProgramIds.contains('a-datapack-pipeline')}"><a th:href="@{/admin/datapack/pipeline/page}">파이프라인 개요</a></li>
+								<li th:if="${adminProgramIds.contains('a-incidents')}"><a th:href="@{/admin/incidents/page}">장애관리</a></li>
+								<li th:if="${adminProgramIds.contains('a-batches')}"><a th:href="@{/admin/batches/page}">배치 운영</a></li>
+								<li th:if="${adminProgramIds.contains('a-audits')}"><a th:href="@{/admin/audits/page}">관리자 감사</a></li>
+							</ul>
 						</div>
 					</div>
 					<div id="palette-results" class="command-palette-results"></div>

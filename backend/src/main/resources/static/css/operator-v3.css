@@ -1045,6 +1045,7 @@ input:focus-visible {
 
 /* retry warning(#2349 PR⑨): admin 로그인과 동일한 warn/info 배너 정합(NONE/RETRY_WARNING/logout parity 계약). */
 .login-note {
+	display: block;
 	margin-top: 18px;
 	padding: 12px 14px;
 	border-radius: var(--admin-radius-control);

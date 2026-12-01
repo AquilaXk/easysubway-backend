@@ -733,6 +733,15 @@ class JdbcFacilityReportRepositoryTest {
 
 		assertThat(repository.loadReportProcessingTimeSummary())
 			.isEqualTo(new ReportProcessingTimeSummary(2, 60));
+
+		// 59.5초는 Java Duration.toMinutes() == 0으로 절사돼야 하며 초 경계 반올림(1분)이 일어나면 안 된다.
+		repository.saveReport(reviewedReport(
+			"sub-minute",
+			LocalDateTime.of(2026, 6, 17, 14, 0, 0, 900_000_000),
+			LocalDateTime.of(2026, 6, 17, 14, 1, 0, 400_000_000)
+		));
+		assertThat(repository.loadReportProcessingTimeSummary())
+			.isEqualTo(new ReportProcessingTimeSummary(3, 40));
 	}
 
 	@Test

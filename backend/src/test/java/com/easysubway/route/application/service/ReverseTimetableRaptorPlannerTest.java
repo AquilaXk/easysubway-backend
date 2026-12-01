@@ -221,6 +221,25 @@ class ReverseTimetableRaptorPlannerTest {
 			.containsExactly(Instant.parse("2026-07-01T01:00:00Z"));
 	}
 
+	@Test
+	@DisplayName("RealtimeOverlay.combine은 양쪽 모두 열차 갱신(tripIndexes)을 가지면 침묵 드롭 대신 예외로 거부한다")
+	void realtimeOverlayCombineFailsClosedWhenBothCarryTripUpdates() {
+		var compiled = forward.compile(directTimetable(87_000, 87_600, true, true, 300, 180));
+		var first = forward.compileRealtimeOverlay(compiled, updates(
+			new TimetableRealtimeUpdate(
+				"direct", 60, 60, false, "snap-1", Instant.parse("2026-07-01T00:00:00Z"))));
+		var second = forward.compileRealtimeOverlay(compiled, updates(
+			new TimetableRealtimeUpdate(
+				"direct", 120, 120, false, "snap-2", Instant.parse("2026-07-01T00:01:00Z"))));
+		assertThat(first.isEmpty()).isFalse();
+		assertThat(second.isEmpty()).isFalse();
+
+		org.assertj.core.api.Assertions.assertThatThrownBy(
+			() -> RouteTimetableRaptorPlanner.RealtimeOverlay.combine(first, second))
+			.isInstanceOf(IllegalArgumentException.class)
+			.hasMessageContaining("trip updates");
+	}
+
 	private static Instant firstDeparture(RouteTimetableRaptorPlanner.JourneyItinerary itinerary) {
 		return itinerary.legs().stream()
 			.filter(RouteTimetableRaptorPlanner.JourneyRideProjection.class::isInstance)

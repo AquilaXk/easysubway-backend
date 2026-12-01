@@ -10,8 +10,10 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.CopyOnWriteArrayList;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Repository;
@@ -94,6 +96,17 @@ public class InMemoryDataCollectionRunRepository implements
 			.filter(run -> run.source() == source)
 			.filter(run -> run.status() == DataCollectionStatus.RUNNING)
 			.findFirst();
+	}
+
+	@Override
+	public Set<DataCollectionSource> loadRunningSources() {
+		Set<DataCollectionSource> running = EnumSet.noneOf(DataCollectionSource.class);
+		for (DataCollectionRun run : runs) {
+			if (run.status() == DataCollectionStatus.RUNNING) {
+				running.add(run.source());
+			}
+		}
+		return Set.copyOf(running);
 	}
 
 	@Override

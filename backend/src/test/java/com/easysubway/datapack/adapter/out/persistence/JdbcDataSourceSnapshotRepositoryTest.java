@@ -215,6 +215,31 @@ class JdbcDataSourceSnapshotRepositoryTest {
 		assertThat(snapshot.get().rawRetentionExpiresAt()).isEqualTo(snapshot.get().retrievedAt());
 	}
 
+	@Test
+	@DisplayName("관리자 검색 query의 LIKE 메타문자(%, _, \\)는 와일드카드가 아니라 리터럴로 이스케이프된다")
+	void listSnapshotsForAdminEscapesLikeMetacharacters() {
+		DataSourceSnapshot base = lockedSnapshot("snapshot-like-base", "a".repeat(64), 10);
+		repository.saveSnapshot(base);
+		repository.saveSnapshot(withLineage(
+			lockedSnapshot("snapshot-like-literal", "b".repeat(64), 11),
+			base.snapshotId(),
+			"coverage 100%_done\\verified",
+			"{\"kind\":\"literal\"}"
+		));
+		repository.saveSnapshot(withLineage(
+			lockedSnapshot("snapshot-like-wildcard-decoy", "c".repeat(64), 12),
+			base.snapshotId(),
+			"coverage 1000Xdoneverified",
+			"{\"kind\":\"decoy\"}"
+		));
+
+		var matches = repository.listSnapshotsForAdmin("100%_done\\", "ALL", java.util.List.of(), "recent", 20, 0);
+
+		assertThat(matches)
+			.extracting(DataSourceSnapshot::snapshotId)
+			.containsExactly("snapshot-like-literal");
+	}
+
 	private void insertLegacyUnsafeSnapshot() {
 		jdbcTemplate.update("""
 			INSERT INTO data_source_snapshots (

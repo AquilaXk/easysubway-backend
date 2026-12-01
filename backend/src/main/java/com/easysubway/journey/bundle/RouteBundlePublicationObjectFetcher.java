@@ -9,6 +9,7 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.ExecutionException;
@@ -358,6 +359,32 @@ public final class RouteBundlePublicationObjectFetcher {
 		@Override
 		public byte[] bytes() {
 			return bytes.clone();
+		}
+
+		@Override
+		public boolean equals(Object other) {
+			if (this == other) {
+				return true;
+			}
+			if (!(other instanceof FetchedObject that)) {
+				return false;
+			}
+			return Objects.equals(path, that.path)
+				&& Objects.equals(objectKey, that.objectKey)
+				&& Arrays.equals(bytes, that.bytes);
+		}
+
+		@Override
+		public int hashCode() {
+			int result = Objects.hash(path, objectKey);
+			return 31 * result + Arrays.hashCode(bytes);
+		}
+
+		@Override
+		public String toString() {
+			return "FetchedObject[path=" + path
+				+ ", objectKey=" + objectKey
+				+ ", bytes=bytes[" + bytes.length + "]]";
 		}
 	}
 

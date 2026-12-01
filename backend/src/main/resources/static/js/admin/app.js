@@ -382,18 +382,28 @@ document.addEventListener('alpine:init', function () {
 				if (!this.defaultLabel) {
 					this.defaultLabel = this.$el.textContent || '복사';
 				}
-				navigator.clipboard.writeText(value);
-				this.$el.textContent = '복사됨';
-				if (this.resetTimer !== null) {
-					clearTimeout(this.resetTimer);
-				}
 				var el = this.$el;
 				var fallbackLabel = this.defaultLabel;
 				var self = this;
-				this.resetTimer = setTimeout(function () {
-					el.textContent = fallbackLabel;
-					self.resetTimer = null;
-				}, 2000);
+				var scheduleReset = function () {
+					if (self.resetTimer !== null) {
+						clearTimeout(self.resetTimer);
+					}
+					self.resetTimer = setTimeout(function () {
+						el.textContent = fallbackLabel;
+						self.resetTimer = null;
+					}, 2000);
+				};
+				navigator.clipboard.writeText(value).then(
+					function () {
+						el.textContent = '복사됨';
+						scheduleReset();
+					},
+					function () {
+						el.textContent = '복사 실패';
+						scheduleReset();
+					}
+				);
 			},
 		};
 	});

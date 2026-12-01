@@ -667,7 +667,7 @@ public final class RouteTimetableRaptorPlanner {
 		int[] lb = new int[stationCount];
 		Arrays.fill(lb, Integer.MAX_VALUE / 2);
 		if (anchorStation < 0 || anchorStation >= stationCount) return lb;
-		Map<Integer, int[]> realtimeHops = realtimeMinimumHops(timetable, overlays);
+		int[][] realtimeHops = realtimeMinimumHops(timetable, overlays);
 		lb[anchorStation] = 0;
 		StationHeap pq = new StationHeap(lb);
 		pq.decreased(anchorStation);
@@ -678,7 +678,7 @@ public final class RouteTimetableRaptorPlanner {
 				int pattern = packed >>> 16;
 				int pos = packed & 0xFFFF;
 				int[] stops = timetable.stopsByPattern(pattern);
-				int[] adjusted = realtimeHops.get(pattern);
+				int[] adjusted = realtimeHops != null ? realtimeHops[pattern] : null;
 				int from = towardAnchor ? 0 : pos + 1;
 				int to = towardAnchor ? pos : stops.length;
 				for (int other = from; other < to; other += 1) {
@@ -709,26 +709,31 @@ public final class RouteTimetableRaptorPlanner {
 		return lb;
 	}
 
-	private static Map<Integer, int[]> realtimeMinimumHops(CompiledTimetable timetable, List<RealtimeOverlay> overlays) {
-		Map<Integer, int[]> adjusted = new HashMap<>();
+	private static int[][] realtimeMinimumHops(CompiledTimetable timetable, List<RealtimeOverlay> overlays) {
+		int[][] adjusted = null;
 		for (RealtimeOverlay overlay : overlays) {
 			for (int entry = 0; entry < overlay.tripIndexes.length; entry += 1) {
 				if (overlay.cancelled[entry]) continue;
+				int durationDelta = overlay.arrivalDeltas[entry] - overlay.departureDeltas[entry];
+				if (durationDelta >= 0) continue;
 				ScheduledTrip trip = timetable.scheduledTrip(overlay.tripIndexes[entry]);
 				int pattern = timetable.patternOfScheduledTrip(trip.index());
 				if (pattern < 0) continue;
 				int numStops = timetable.stopsByPattern(pattern).length;
-				int[] hops = adjusted.computeIfAbsent(pattern, key -> {
-					int[] base = new int[numStops * numStops];
-					for (int i = 0; i < numStops; i += 1) {
-						for (int j = i + 1; j < numStops; j += 1) base[i * numStops + j] = timetable.minPatternRunningTime(key, i, j);
-					}
-					return base;
-				});
+				if (adjusted == null) {
+					adjusted = new int[timetable.routePatternCount()][];
+				}
+				int[] hops = adjusted[pattern];
+				if (hops == null) {
+					hops = timetable.minPatternRunningTimes(pattern).clone();
+					adjusted[pattern] = hops;
+				}
 				for (int i = 0; i < numStops; i += 1) {
+					int depI = trip.departureSeconds(i);
+					int rowOffset = i * numStops;
 					for (int j = i + 1; j < numStops; j += 1) {
-						int duration = overlay.arrivalSeconds(trip, j) - overlay.departureSeconds(trip, i);
-						if (duration < hops[i * numStops + j]) hops[i * numStops + j] = duration;
+						int duration = trip.arrivalSeconds(j) - depI + durationDelta;
+						if (duration < hops[rowOffset + j]) hops[rowOffset + j] = duration;
 					}
 				}
 			}
@@ -2676,18 +2681,22 @@ public final class RouteTimetableRaptorPlanner {
 			}
 		}
 		List<IndexedRealtimeUpdate> indexed = new ArrayList<>();
-		Set<Integer> seen = new HashSet<>();
-		Set<Integer> affectedPatterns = new HashSet<>();
+		BitSet seen = new BitSet();
+		BitSet affectedPatternBits = new BitSet();
 		List<TimetableRealtimeUpdate> updatesList = realtimeUpdates.updates();
 		if (updatesList != null) {
 			for (TimetableRealtimeUpdate update : updatesList) {
 				int scheduledTripIndex = timetable.uniqueScheduledTripIndex(update.tripId());
-				if (scheduledTripIndex < 0 || !seen.add(scheduledTripIndex)
+				if (scheduledTripIndex < 0 || seen.get(scheduledTripIndex)
 					|| !validRealtimeUpdate(timetable.scheduledTrip(scheduledTripIndex), update)) {
 					return RealtimeOverlay.empty();
 				}
+				seen.set(scheduledTripIndex);
 				indexed.add(new IndexedRealtimeUpdate(scheduledTripIndex, update));
-				affectedPatterns.add(timetable.patternOfScheduledTrip(scheduledTripIndex));
+				int pattern = timetable.patternOfScheduledTrip(scheduledTripIndex);
+				if (pattern >= 0) {
+					affectedPatternBits.set(pattern);
+				}
 			}
 		}
 		indexed.sort(Comparator.comparingInt(IndexedRealtimeUpdate::scheduledTripIndex));
@@ -2706,9 +2715,14 @@ public final class RouteTimetableRaptorPlanner {
 			evidence[index] = new RealtimeEvidence(
 				update.providerSnapshotId(), update.providerObservedAt());
 		}
+		int[] affectedPatterns = new int[affectedPatternBits.cardinality()];
+		int cursor = 0;
+		for (int p = affectedPatternBits.nextSetBit(0); p >= 0; p = affectedPatternBits.nextSetBit(p + 1)) {
+			affectedPatterns[cursor++] = p;
+		}
 		return new RealtimeOverlay(
 			realtimeUpdates.version(), true, tripIndexes, arrivalDeltas, departureDeltas, cancelled, evidence,
-			affectedPatterns.stream().mapToInt(Integer::intValue).sorted().toArray(),
+			affectedPatterns,
 			blockedTransitions);
 	}
 
@@ -4447,7 +4461,7 @@ public final class RouteTimetableRaptorPlanner {
 		private final List<ScheduledTrip> trips;
 		private final List<List<ScheduledTrip>> tripsByPattern;
 		private final long[] activeTripWords;
-		private volatile Map<String, List<BoardingStop>> boardingsByStation;
+		private volatile Map<String, List<BoardingStop>> boardingsByStation; // NOSONAR java:S3077 -- DCL publishes unmodifiable Map.copyOf snapshot
 
 		private ActiveServiceDay(List<ScheduledTrip> trips, List<List<ScheduledTrip>> tripsByPattern) {
 			this.trips = List.copyOf(trips);
@@ -6815,13 +6829,21 @@ public final class RouteTimetableRaptorPlanner {
 			if (a == b) {
 				return a;
 			}
+			if (a.tripIndexes.length > 0 && b.tripIndexes.length > 0) {
+				throw new IllegalArgumentException(
+					"Cannot combine two RealtimeOverlays that both carry trip updates");
+			}
 			BitSet mergedBlocked = (BitSet) a.blockedTransitions.clone();
 			mergedBlocked.or(b.blockedTransitions);
 
-			int[] mergedPatterns = java.util.stream.IntStream.concat(
-				java.util.Arrays.stream(a.affectedPatterns),
-				java.util.Arrays.stream(b.affectedPatterns))
-				.distinct().sorted().toArray();
+			int[] mergedPatterns = a.affectedPatterns.length == 0
+				? b.affectedPatterns
+				: (b.affectedPatterns.length == 0
+					? a.affectedPatterns
+					: java.util.stream.IntStream.concat(
+						java.util.Arrays.stream(a.affectedPatterns),
+						java.util.Arrays.stream(b.affectedPatterns))
+						.distinct().sorted().toArray());
 
 			String version = a.version != null ? a.version : b.version;
 			int[] tripIndexes = a.tripIndexes.length > 0 ? a.tripIndexes : b.tripIndexes;

@@ -22,6 +22,7 @@ import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import org.flywaydb.core.Flyway;
 import org.flywaydb.core.api.MigrationVersion;
@@ -195,6 +196,7 @@ final class LegacyFlywayBaselineTransition {
 		evidence.put("status", result.success() ? "SUCCESS" : "FAILURE");
 		evidence.put("reason", result.reason().name());
 		if (result.success()) {
+			Policy verifiedPolicy = Objects.requireNonNull(policy, "policy");
 			OperationInput input = result.input();
 			RuntimeIdentity runtime = result.runtimeIdentity();
 			evidence.put("action", input.action());
@@ -204,11 +206,11 @@ final class LegacyFlywayBaselineTransition {
 			evidence.put("actorIdentitySha256", input.actorIdentitySha256());
 			evidence.put("backupReceiptSha256", input.backupReceiptSha256());
 			evidence.put("targetDatabaseIdentitySha256", input.targetDatabaseIdentitySha256());
-			evidence.put("schemaFingerprintSha256", policy.schemaFingerprintSha256());
+			evidence.put("schemaFingerprintSha256", verifiedPolicy.schemaFingerprintSha256());
 			evidence.put("migrationInventorySha256", runtime.migrationInventorySha256());
 			evidence.put("migrationDdlPolicySha256", runtime.migrationDdlPolicySha256());
 			evidence.put("productionConfigSha256", runtime.productionConfigSha256());
-			evidence.put("baselineVersion", policy.baselineVersion());
+			evidence.put("baselineVersion", verifiedPolicy.baselineVersion());
 			evidence.put("beforeState", result.beforeState());
 			evidence.put("afterState", result.afterState());
 		}
@@ -361,10 +363,12 @@ final class LegacyFlywayBaselineTransition {
 	}
 
 	private static boolean hasExactBaselineHistory(Connection connection, String schema, String baselineVersion) throws SQLException {
-		String quotedSchema = '"' + schema + '"';
+		if (!"public".equals(schema)) {
+			throw new IllegalArgumentException("unsupported schema: " + schema);
+		}
 		String sql = "SELECT COUNT(*), COUNT(*) FILTER "
 			+ "(WHERE type = 'BASELINE' AND version = ? AND success) "
-			+ "FROM %s.flyway_schema_history".formatted(quotedSchema);
+			+ "FROM \"public\".flyway_schema_history";
 		try (var statement = connection.prepareStatement(sql)) {
 			statement.setString(1, baselineVersion);
 			try (var result = statement.executeQuery()) {

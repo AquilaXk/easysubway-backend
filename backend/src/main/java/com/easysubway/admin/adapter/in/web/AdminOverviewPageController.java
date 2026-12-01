@@ -286,6 +286,8 @@ class AdminOverviewPageController {
 		return "%.1f%%".formatted((double) summary.blockedCount() * 100 / summary.totalCount());
 	}
 
+	private static final DateTimeFormatter MONTH_DAY_FORMATTER = DateTimeFormatter.ofPattern("M.d");
+
 	private WeeklyReportView weeklyReport() {
 		AdminMetricChart chart = metricQueryService.chart(List.of(AdminMetricKeys.REPORTS_RECENT_24H), 7);
 		List<Double> values = chart.series().getFirst().values();
@@ -312,14 +314,20 @@ class AdminOverviewPageController {
 			}
 			days.add(new WeeklyReportDay(
 				weekdayLabel(date),
-				date.format(DateTimeFormatter.ofPattern("M.d")),
+				date.format(MONTH_DAY_FORMATTER),
 				formatMetricCount(value),
 				date.equals(today),
-				date.getDayOfWeek() == java.time.DayOfWeek.SATURDAY
-					|| date.getDayOfWeek() == java.time.DayOfWeek.SUNDAY,
+				isWeekend(date),
 				weeklyBarLevel(value, weekMax)));
 		}
 		return new WeeklyReportView(days, weeklyCoverageLabel(presentDays));
+	}
+
+	private static boolean isWeekend(LocalDate date) {
+		return switch (date.getDayOfWeek()) {
+			case SATURDAY, SUNDAY -> true;
+			default -> false;
+		};
 	}
 
 	static String weeklyBarLevel(Double value, double max) {

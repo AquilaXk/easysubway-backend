@@ -14,7 +14,10 @@ import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -52,9 +55,10 @@ public class PushNotificationDispatchService implements PushNotificationDispatch
 			return emptyResult(command);
 		}
 
-		List<PushNotification> savedNotifications = new ArrayList<>();
+		List<PushNotification> pending = new ArrayList<>();
+		LocalDateTime now = LocalDateTime.now(clock);
 		for (var device : loadNotificationPreferencePort.loadDevices(command.userId())) {
-			var notification = new PushNotification(
+			pending.add(new PushNotification(
 				notificationId(command, device),
 				command.userId(),
 				device.platform(),
@@ -63,10 +67,10 @@ public class PushNotificationDispatchService implements PushNotificationDispatch
 				command.title(),
 				command.body(),
 				PushNotificationStatus.PENDING,
-				LocalDateTime.now(clock)
-			);
-			savedNotifications.add(savePushNotificationOutboxPort.savePendingPushNotificationIfAbsent(notification));
+				now
+			));
 		}
+		List<PushNotification> savedNotifications = savePushNotificationOutboxPort.savePendingPushNotificationsIfAbsent(pending);
 
 		return new PushNotificationDispatchResult(
 			command.userId(),
@@ -74,6 +78,81 @@ public class PushNotificationDispatchService implements PushNotificationDispatch
 			savedNotifications.size(),
 			savedNotifications
 		);
+	}
+
+	@Override
+	public List<PushNotificationDispatchResult> dispatchBatch(List<DispatchPushNotificationCommand> commands) {
+		if (commands == null || commands.isEmpty()) {
+			return List.of();
+		}
+		if (commands.size() == 1) {
+			return List.of(dispatch(commands.getFirst()));
+		}
+		Set<String> userIds = new LinkedHashSet<>(commands.size());
+		for (DispatchPushNotificationCommand command : commands) {
+			userIds.add(command.userId());
+		}
+		Map<String, NotificationSettings> settingsByUserId =
+			loadNotificationPreferencePort.loadNotificationSettingsByUserIds(userIds);
+		boolean[] enabledFlags = new boolean[commands.size()];
+		Set<String> enabledUserIds = new LinkedHashSet<>();
+		for (int index = 0; index < commands.size(); index++) {
+			DispatchPushNotificationCommand command = commands.get(index);
+			NotificationSettings settings = settingsByUserId.get(command.userId());
+			if (settings == null) {
+				settings = defaultSettings(command.userId());
+			}
+			boolean enabled = isEnabled(settings, command.type());
+			enabledFlags[index] = enabled;
+			if (enabled) {
+				enabledUserIds.add(command.userId());
+			}
+		}
+		if (enabledUserIds.isEmpty()) {
+			return commands.stream().map(this::emptyResult).toList();
+		}
+		Map<String, List<RegisteredDevice>> devicesByUserId =
+			loadNotificationPreferencePort.loadDevicesByUserIds(enabledUserIds);
+		List<PushNotification> pendingNotifications = new ArrayList<>();
+		int[] countsPerCommand = new int[commands.size()];
+		LocalDateTime now = LocalDateTime.now(clock);
+		for (int index = 0; index < commands.size(); index++) {
+			if (!enabledFlags[index]) {
+				continue;
+			}
+			DispatchPushNotificationCommand command = commands.get(index);
+			List<RegisteredDevice> devices = devicesByUserId.getOrDefault(command.userId(), List.of());
+			countsPerCommand[index] = devices.size();
+			for (RegisteredDevice device : devices) {
+				pendingNotifications.add(new PushNotification(
+					notificationId(command, device),
+					command.userId(),
+					device.platform(),
+					device.deviceToken(),
+					command.type(),
+					command.title(),
+					command.body(),
+					PushNotificationStatus.PENDING,
+					now
+				));
+			}
+		}
+		List<PushNotification> savedAll =
+			savePushNotificationOutboxPort.savePendingPushNotificationsIfAbsent(pendingNotifications);
+		List<PushNotificationDispatchResult> results = new ArrayList<>(commands.size());
+		int offset = 0;
+		for (int index = 0; index < commands.size(); index++) {
+			DispatchPushNotificationCommand command = commands.get(index);
+			int count = countsPerCommand[index];
+			if (count == 0) {
+				results.add(emptyResult(command));
+				continue;
+			}
+			List<PushNotification> slice = List.copyOf(savedAll.subList(offset, offset + count));
+			offset += count;
+			results.add(new PushNotificationDispatchResult(command.userId(), command.type(), slice.size(), slice));
+		}
+		return results;
 	}
 
 	private String notificationId(DispatchPushNotificationCommand command, RegisteredDevice device) {

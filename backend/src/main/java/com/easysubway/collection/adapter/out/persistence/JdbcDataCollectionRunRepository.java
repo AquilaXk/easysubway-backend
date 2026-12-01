@@ -18,6 +18,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import javax.sql.DataSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Profile;
@@ -263,6 +264,19 @@ public class JdbcDataCollectionRunRepository implements
 		} catch (EmptyResultDataAccessException exception) {
 			return Optional.empty();
 		}
+	}
+
+	@Override
+	public Set<DataCollectionSource> loadRunningSources() {
+		List<DataCollectionSource> sources = jdbcTemplate.query(
+			"""
+				SELECT DISTINCT source
+				FROM data_collection_runs
+				WHERE status = 'RUNNING'
+				""",
+			(resultSet, rowNumber) -> DataCollectionSource.valueOf(resultSet.getString("source"))
+		);
+		return Set.copyOf(sources);
 	}
 
 	@Override

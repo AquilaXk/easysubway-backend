@@ -10,6 +10,7 @@ import com.easysubway.collection.domain.DataCollectionStatus;
 import com.easysubway.collection.domain.InvalidDataCollectionException;
 import java.time.Duration;
 import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -45,10 +46,11 @@ public class AdminBatchOperationService {
 	}
 
 	public Set<DataCollectionSource> runningSources() {
+		Set<DataCollectionSource> running = loadDataCollectionRunPort.loadRunningSources();
 		return listJobs()
 			.stream()
-			.filter(job -> loadDataCollectionRunPort.loadRunningRun(job.source()).isPresent())
 			.map(AdminBatchJob::source)
+			.filter(running::contains)
 			.collect(Collectors.toSet());
 	}
 
@@ -93,11 +95,11 @@ public class AdminBatchOperationService {
 		}
 
 		public long successCount() {
-			return executions.stream().filter(RunExecution::success).count();
+			return executions == null ? 0L : executions.stream().filter(RunExecution::success).count();
 		}
 
 		public long failureCount() {
-			return executions.stream().filter(execution -> execution.status() == DataCollectionStatus.FAILED).count();
+			return executions == null ? 0L : executions.stream().filter(execution -> execution.status() == DataCollectionStatus.FAILED).count();
 		}
 	}
 
@@ -106,7 +108,12 @@ public class AdminBatchOperationService {
 		static RunExecution from(DataCollectionRun run) {
 			Long durationMillis = run.completedAt() == null
 				? null
-				: Math.max(0L, Duration.between(run.startedAt(), run.completedAt()).toMillis());
+				: Math.max(
+					0L,
+					Duration.between(
+						run.startedAt().toInstant(ZoneOffset.UTC),
+						run.completedAt().toInstant(ZoneOffset.UTC)
+					).toMillis());
 			return new RunExecution(run.startedAt(), run.status(), durationMillis);
 		}
 

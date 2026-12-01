@@ -2,6 +2,7 @@ package com.easysubway.report.domain;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 
 /**
  * 제보 확인 대기열(#1740)의 SLA 경과 뱃지. 대기 상태(SUBMITTED·UNDER_REVIEW) 제보가 접수 후
@@ -24,7 +25,7 @@ public record ReportSlaBadge(String label, String tone) {
 		if (createdAt == null || !isPending(status)) {
 			return NONE;
 		}
-		long hours = Duration.between(createdAt, now).toHours();
+		long hours = Duration.between(createdAt.toInstant(ZoneOffset.UTC), now.toInstant(ZoneOffset.UTC)).toHours();
 		if (hours >= BREACH_HOURS) {
 			return new ReportSlaBadge(BREACH_HOURS + "시간 초과", "bad");
 		}

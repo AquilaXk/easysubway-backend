@@ -1530,7 +1530,7 @@ public class RouteSearchService implements RouteSearchUseCase {
 				continue;
 			}
 			int boardingSlackSeconds = boardingSlackSeconds(command.mobilityType());
-			Instant readyAt = command.departureTime().toInstant().plusSeconds(elapsedSeconds + boardingSlackSeconds);
+			Instant readyAt = command.departureTime().toInstant().plusSeconds((long) elapsedSeconds + boardingSlackSeconds);
 			RealtimeArrivalResolver.Resolution resolution;
 			try {
 				resolution = realtimeArrivalResolver.resolve(realtimeQuery(step, readyAt));

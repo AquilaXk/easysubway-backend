@@ -35,9 +35,8 @@
 			</div>
 		</div>
 		<button class="login-submit primary" type="submit">로그인</button>
-		<div class="login-note info"
-		     role="status"
-		     th:if="${param.logout != null and loginNotice != T(com.easysubway.common.security.LoginNotice).RETRY_WARNING}">로그아웃되었습니다.</div>
+		<output class="login-note info"
+		        th:if="${param.logout != null and loginNotice != T(com.easysubway.common.security.LoginNotice).RETRY_WARNING}">로그아웃되었습니다.</output>
 		<div class="login-note"
 		     role="alert"
 		     th:if="${loginNotice == T(com.easysubway.common.security.LoginNotice).RETRY_WARNING}">아이디 또는 비밀번호를 확인하고 다시 시도해 주세요.</div>

@@ -83,6 +83,10 @@
     {
       "file": "V83__push_notification_outbox_status_claimed_index.sql",
       "sha256": "5818097034ff57800fa9dcc0af2a07c3c6f76a1feba99ca658bf49ce98fde259"
+    },
+    {
+      "file": "V84__facility_reports_reviewed_created_index.sql",
+      "sha256": "127eac4e929eaf87de4e8badaba695db12efd5c70c0876548c31139722a1ef98"
     }
   ],
   "allowlist": [

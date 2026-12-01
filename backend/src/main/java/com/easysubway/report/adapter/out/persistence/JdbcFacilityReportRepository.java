@@ -16,7 +16,6 @@ import com.easysubway.report.domain.ReportProcessingTimeSummary;
 import com.easysubway.user.application.port.out.AnonymizeUserFacilityReportPort;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -432,28 +431,32 @@ public class JdbcFacilityReportRepository implements
 
 	@Override
 	public ReportProcessingTimeSummary loadReportProcessingTimeSummary() {
-		return Objects.requireNonNull(jdbcTemplate.query(
-			"""
-				SELECT created_at,
-					reviewed_at
+		String sql = databaseDialect == DatabaseDialect.H2
+			? """
+				SELECT COUNT(*) AS reviewed_count,
+					COALESCE(SUM(CAST(DATEDIFF('MICROSECOND', created_at, reviewed_at) / 60000000 AS BIGINT)), 0) AS total_minutes
 				FROM facility_reports
 				WHERE reviewed_at IS NOT NULL
-				""",
+					AND reviewed_at >= created_at
+				"""
+			: """
+				SELECT COUNT(*) AS reviewed_count,
+					COALESCE(SUM(CAST(FLOOR(EXTRACT(EPOCH FROM (reviewed_at - created_at)) / 60.0) AS BIGINT)), 0) AS total_minutes
+				FROM facility_reports
+				WHERE reviewed_at IS NOT NULL
+					AND reviewed_at >= created_at
+				""";
+		return Objects.requireNonNull(jdbcTemplate.query(
+			sql,
 			(ResultSetExtractor<ReportProcessingTimeSummary>) resultSet -> {
-				long reviewedCount = 0L;
-				long totalMinutes = 0L;
-				while (resultSet.next()) {
-					LocalDateTime createdAt = resultSet.getObject("created_at", LocalDateTime.class);
-					LocalDateTime reviewedAt = resultSet.getObject("reviewed_at", LocalDateTime.class);
-					long minutes = Duration.between(createdAt, reviewedAt).toMinutes();
-					if (minutes >= 0L) {
-						reviewedCount++;
-						totalMinutes += minutes;
-					}
+				if (!resultSet.next()) {
+					return ReportProcessingTimeSummary.empty();
 				}
+				long reviewedCount = resultSet.getLong("reviewed_count");
 				if (reviewedCount == 0L) {
 					return ReportProcessingTimeSummary.empty();
 				}
+				long totalMinutes = resultSet.getLong("total_minutes");
 				return new ReportProcessingTimeSummary(reviewedCount, totalMinutes / reviewedCount);
 			}
 		));

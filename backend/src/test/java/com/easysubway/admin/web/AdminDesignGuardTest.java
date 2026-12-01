@@ -1102,8 +1102,7 @@ class AdminDesignGuardTest {
 		assertThat(read(CSS_DATA))
 			.contains(".admin-v3 #collection-live .admin-table-scroll > table th");
 		assertThat(read("backend/src/main/resources/templates/admin/login.html"))
-			.contains("class=\"login-note info\"")
-			.contains("role=\"status\"")
+			.contains("<output class=\"login-note info\"")
 			.contains("param.logout != null");
 		assertThat(read(CSS_FOUNDATION))
 			.contains("@media (prefers-contrast: more)")

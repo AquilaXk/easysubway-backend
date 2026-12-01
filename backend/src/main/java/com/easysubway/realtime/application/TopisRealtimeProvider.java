@@ -34,7 +34,7 @@ final class TopisRealtimeProvider implements RealtimeProvider {
 	private static final int MAX_RESPONSE_BYTES = 1_048_576;
 	private static final int POSITION_PAGE_SIZE = 200;
 	private static final int MAX_POSITION_PAGES = 5;
-	private static final Pattern ETA_PATTERN = Pattern.compile("(\\d+)\\s*분(?:\\s*(\\d+)\\s*초)?|(\\d+)\\s*초");
+	private static final Pattern ETA_PATTERN = Pattern.compile("(\\d++)\\s*+분(?:\\s*+(\\d++)\\s*+초)?|(\\d++)\\s*+초");
 
 	/**
 	 * 요청 쪽 오류 코드. 서울 열린데이터광장 OpenAPI 공통 오류코드 표(2026-09-29 확인,

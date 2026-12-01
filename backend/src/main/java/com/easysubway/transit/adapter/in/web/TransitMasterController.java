@@ -238,6 +238,9 @@ class TransitMasterController {
 	}
 
 	private List<StationLineResponse> stationLineResponses(List<StationLineSummary> lines) {
+		if (lines == null) {
+			return List.of();
+		}
 		return lines.stream()
 			.map(StationLineResponse::from)
 			.toList();

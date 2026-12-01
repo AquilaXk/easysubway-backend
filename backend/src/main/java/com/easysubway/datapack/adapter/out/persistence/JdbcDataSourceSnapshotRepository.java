@@ -420,19 +420,26 @@ public class JdbcDataSourceSnapshotRepository {
 			return;
 		}
 		predicates.add("""
-			(LOWER(snapshot_id) LIKE ?
-				OR LOWER(source_id) LIKE ?
-				OR LOWER(provider) LIKE ?
-				OR LOWER(snapshot_status) LIKE ?
-				OR LOWER(schema_status) LIKE ?
-				OR LOWER(license_status) LIKE ?
-				OR LOWER(fetch_status) LIKE ?
-				OR LOWER(COALESCE(diff_summary, '')) LIKE ?)
+			(LOWER(snapshot_id) LIKE ? ESCAPE '\\'
+				OR LOWER(source_id) LIKE ? ESCAPE '\\'
+				OR LOWER(provider) LIKE ? ESCAPE '\\'
+				OR LOWER(snapshot_status) LIKE ? ESCAPE '\\'
+				OR LOWER(schema_status) LIKE ? ESCAPE '\\'
+				OR LOWER(license_status) LIKE ? ESCAPE '\\'
+				OR LOWER(fetch_status) LIKE ? ESCAPE '\\'
+				OR LOWER(COALESCE(diff_summary, '')) LIKE ? ESCAPE '\\')
 			""");
-		String needle = "%" + query.toLowerCase(java.util.Locale.ROOT) + "%";
+		String needle = "%" + escapeLikePattern(query.toLowerCase(java.util.Locale.ROOT)) + "%";
 		for (int index = 0; index < 8; index++) {
 			params.add(needle);
 		}
+	}
+
+	private static String escapeLikePattern(String value) {
+		return value
+			.replace("\\", "\\\\")
+			.replace("%", "\\%")
+			.replace("_", "\\_");
 	}
 
 	private static void addStatusPredicate(List<String> predicates, List<Object> params, String status) {

@@ -14,7 +14,9 @@ import com.easysubway.transit.domain.AccessibilityFacilityNotFoundException;
 import com.easysubway.transit.domain.AccessibilityFacilityStatus;
 import com.easysubway.transit.domain.Station;
 import com.easysubway.transit.domain.StationNotFoundException;
+import java.util.ArrayList;
 import java.util.LinkedHashSet;
+import java.util.List;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -50,30 +52,33 @@ public class FacilityStatusAlertService implements FacilityStatusAlertUseCase {
 		stationFacilityUsers.addAll(loadFavoriteFacilityAlertTargetPort.loadUserIdsByFavoriteFacilityId(facility.id()));
 		stationFacilityUsers.addAll(loadFavoriteStationAlertTargetPort.loadUserIdsByFavoriteStationId(facility.stationId()));
 
+		List<DispatchPushNotificationCommand> commands = new ArrayList<>();
 		String stationFacilityBody = "%s역 %s 상태가 %s으로 바뀌었습니다."
 			.formatted(station.nameKo(), facility.name(), statusLabel(command.status()));
-		stationFacilityUsers.forEach(userId -> dispatch(
-			userId,
-			PushNotificationType.FAVORITE_STATION_FACILITY,
-			"시설 상태 변경",
-			stationFacilityBody
-		));
+		for (String userId : stationFacilityUsers) {
+			commands.add(new DispatchPushNotificationCommand(
+				userId,
+				PushNotificationType.FAVORITE_STATION_FACILITY,
+				"시설 상태 변경",
+				stationFacilityBody
+			));
+		}
 
 		// 경로 즐겨찾기는 출발역이나 도착역이 영향을 받을 때 별도 알림 설정을 따른다.
 		String routeBody = "%s역 %s 상태가 %s으로 바뀌어 즐겨찾기 경로 확인이 필요합니다."
 			.formatted(station.nameKo(), facility.name(), statusLabel(command.status()));
-		loadFavoriteRouteAlertTargetPort.loadUserIdsByRouteStationId(facility.stationId())
-			.stream()
-			.forEach(userId -> dispatch(
+		for (String userId : loadFavoriteRouteAlertTargetPort.loadUserIdsByRouteStationId(facility.stationId())) {
+			commands.add(new DispatchPushNotificationCommand(
 				userId,
 				PushNotificationType.FAVORITE_ROUTE_FACILITY,
 				"즐겨찾기 경로 시설 변경",
 				routeBody
 			));
-	}
+		}
 
-	private void dispatch(String userId, PushNotificationType type, String title, String body) {
-		pushNotificationDispatchUseCase.dispatch(new DispatchPushNotificationCommand(userId, type, title, body));
+		if (!commands.isEmpty()) {
+			pushNotificationDispatchUseCase.dispatchBatch(commands);
+		}
 	}
 
 	private AccessibilityFacility loadFacility(String facilityId) {

@@ -39,6 +39,20 @@ class JourneyLoadServerTest {
 	private static final int ROUTABLE_PAIR_SEARCH_STATIONS = 60;
 	private static final HttpClient CLIENT = HttpClient.newHttpClient();
 
+	@Test
+	@DisplayName("부하 시나리오 요청 JSON은 STEP_FREE·TIMETABLE_REQUIRED와 서울 기준 시각을 직렬화한다")
+	void loadRequestSerializesCanonicalJourneyV3Payload() throws Exception {
+		JsonNode payload = JSON.readTree(request("station-origin", "station-dest", "REQUIRE_STEP_FREE"));
+
+		assertThat(payload.path("originStationId").asText()).isEqualTo("station-origin");
+		assertThat(payload.path("destinationStationId").asText()).isEqualTo("station-dest");
+		assertThat(payload.path("mobilityProfile").asText()).isEqualTo("STEP_FREE");
+		assertThat(payload.path("timePolicy").asText()).isEqualTo("TIMETABLE_REQUIRED");
+		assertThat(payload.path("constraintMode").asText()).isEqualTo("REQUIRE_STEP_FREE");
+		assertThat(Instant.parse(payload.path("departure").path("requestedAt").asText()))
+			.isEqualTo(CapitalEndpointFixture.serviceDate().atTime(8, 0).atZone(ServiceDayResolver.ZONE).toInstant());
+	}
+
 	/** 시설 상태 필수 모드를 켠 구성: 시설 원천이 멈추면 계단 없는 필수 요청은 명시 503이다. */
 	@Nested
 	@DisplayName("시설 상태 필수 구성(required=true)")

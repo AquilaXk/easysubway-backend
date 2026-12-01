@@ -31,6 +31,7 @@ import java.util.Set;
 import java.util.UUID;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
+import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
@@ -721,6 +722,15 @@ public class SecurityConfig {
 		TrustedClientIpResolver trustedClientIpResolver
 	) {
 		return new AdminOperatorAuditFilter(auditEventRepository, Clock.systemUTC(), trustedClientIpResolver);
+	}
+
+	@Bean
+	FilterRegistrationBean<AdminOperatorAuditFilter> adminOperatorAuditFilterRegistration(
+		AdminOperatorAuditFilter filter
+	) {
+		FilterRegistrationBean<AdminOperatorAuditFilter> registration = new FilterRegistrationBean<>(filter);
+		registration.setEnabled(false);
+		return registration;
 	}
 
 	private void configureBasicAuth(HttpSecurity http, boolean basicAuthEnabled) throws Exception {

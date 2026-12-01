@@ -10,7 +10,12 @@ import com.easysubway.user.application.port.out.DeleteUserNotificationPreference
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import javax.sql.DataSource;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -63,6 +68,64 @@ public class JdbcNotificationPreferenceRepository implements
 		} catch (EmptyResultDataAccessException exception) {
 			return Optional.empty();
 		}
+	}
+
+	private static final int BULK_QUERY_CHUNK_SIZE = 500;
+
+	@Override
+	public Map<String, NotificationSettings> loadNotificationSettingsByUserIds(Collection<String> userIds) {
+		List<String> distinctIds = distinctNonNull(userIds);
+		if (distinctIds.isEmpty()) {
+			return Map.of();
+		}
+		Map<String, NotificationSettings> result = new LinkedHashMap<>(distinctIds.size());
+		for (int start = 0; start < distinctIds.size(); start += BULK_QUERY_CHUNK_SIZE) {
+			List<String> chunk = distinctIds.subList(start, Math.min(start + BULK_QUERY_CHUNK_SIZE, distinctIds.size()));
+			String placeholders = String.join(", ", Collections.nCopies(chunk.size(), "?"));
+			jdbcTemplate.query(
+				"SELECT user_id, favorite_station_facility_alerts, favorite_route_facility_alerts, "
+					+ "report_status_alerts, data_quality_alerts, updated_at "
+					+ "FROM notification_settings WHERE user_id IN (" + placeholders + ")",
+				(ResultSet resultSet, int rowNumber) -> mapNotificationSettings(resultSet, rowNumber),
+				chunk.toArray()
+			).forEach(settings -> result.put(settings.userId(), settings));
+		}
+		return result;
+	}
+
+	@Override
+	public Map<String, List<RegisteredDevice>> loadDevicesByUserIds(Collection<String> userIds) {
+		List<String> distinctIds = distinctNonNull(userIds);
+		if (distinctIds.isEmpty()) {
+			return Map.of();
+		}
+		Map<String, List<RegisteredDevice>> result = new LinkedHashMap<>(distinctIds.size());
+		for (int start = 0; start < distinctIds.size(); start += BULK_QUERY_CHUNK_SIZE) {
+			List<String> chunk = distinctIds.subList(start, Math.min(start + BULK_QUERY_CHUNK_SIZE, distinctIds.size()));
+			String placeholders = String.join(", ", Collections.nCopies(chunk.size(), "?"));
+			jdbcTemplate.query(
+				"SELECT user_id, platform, device_token, registered_at "
+					+ "FROM registered_devices WHERE user_id IN (" + placeholders + ") "
+					+ "ORDER BY user_id ASC, registered_at ASC, device_token ASC",
+				this::mapRegisteredDevice,
+				chunk.toArray()
+			).forEach(device -> result.computeIfAbsent(device.userId(), ignored -> new ArrayList<>()).add(device));
+		}
+		return result;
+	}
+
+	private static List<String> distinctNonNull(Collection<String> values) {
+		if (values == null || values.isEmpty()) {
+			return List.of();
+		}
+		List<String> distinct = new ArrayList<>(values.size());
+		java.util.Set<String> seen = new java.util.HashSet<>(values.size());
+		for (String value : values) {
+			if (value != null && seen.add(value)) {
+				distinct.add(value);
+			}
+		}
+		return distinct;
 	}
 
 	@Override

@@ -669,7 +669,11 @@ public class TransitMasterService implements TransitMasterQueryUseCase, TransitM
 		if (lineId == null || lineId.isBlank()) {
 			return true;
 		}
-		return station.lines()
+		List<StationLineSummary> lines = station.lines();
+		if (lines == null) {
+			return false;
+		}
+		return lines
 			.stream()
 			.anyMatch(line -> line.id().equals(lineId));
 	}

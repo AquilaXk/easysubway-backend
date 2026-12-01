@@ -139,6 +139,44 @@ class OperatorAccessibilityReportControllerTest {
 	}
 
 	@Test
+	@DisplayName("제휴 제안 xlsx 내보내기는 수식 주입 선두 문자(=, +, -, @, 탭)를 작은따옴표로 무력화한다")
+	void partnershipProposalXlsxEscapesFormulaInjectionCells() throws Exception {
+		var exportSupport = new com.easysubway.common.web.export.EgovExcelExportSupport();
+		var controller = new OperatorAccessibilityReportController(null, exportSupport);
+		var view = new OperatorAccessibilityReportView(
+			1,
+			1,
+			0L,
+			0L,
+			0L,
+			java.util.List.of(),
+			java.util.List.of(),
+			java.util.List.of(new OperatorAccessibilityReportView.StationAccessibilityScoreRow(
+				"=SUM(A1)", "+수도권", 10, java.util.List.of("정상"))),
+			java.util.List.of(new OperatorAccessibilityReportView.AccessibilityImprovementPriorityRow(
+				"@HYPERLINK(\"x\")", "-1+1", 50, java.util.List.of("\t=cmd")))
+		);
+
+		byte[] xlsx = exportSupport.toXlsx(
+			"accessibility-proposal",
+			java.util.List.of("section", "metric", "value", "detail"),
+			controller.toXlsxRows(view)
+		);
+
+		try (var workbook = new XSSFWorkbook(new ByteArrayInputStream(xlsx))) {
+			Sheet sheet = workbook.getSheetAt(0);
+			org.assertj.core.api.Assertions.assertThat(sheet.getRow(6).getCell(1).getStringCellValue())
+				.isEqualTo("'=SUM(A1)");
+			org.assertj.core.api.Assertions.assertThat(sheet.getRow(6).getCell(3).getStringCellValue())
+				.isEqualTo("'+수도권 - 정상");
+			org.assertj.core.api.Assertions.assertThat(sheet.getRow(7).getCell(1).getStringCellValue())
+				.isEqualTo("'@HYPERLINK(\"x\")");
+			org.assertj.core.api.Assertions.assertThat(sheet.getRow(7).getCell(2).getStringCellValue())
+				.isEqualTo("'-1+1");
+		}
+	}
+
+	@Test
 	@DisplayName("운영기관 접근성 리포트 API는 운영기관 계정 인증을 요구한다")
 	void accessibilityReportRequiresOperatorAuthentication() throws Exception {
 		mockMvc.perform(get("/operator/api/accessibility-report"))

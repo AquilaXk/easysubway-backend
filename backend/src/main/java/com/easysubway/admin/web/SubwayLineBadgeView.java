@@ -19,7 +19,7 @@ public record SubwayLineBadgeView(
 	String color
 ) {
 
-	private static final Pattern NUMBERED_LINE = Pattern.compile("(\\d+)호선");
+	private static final Pattern NUMBERED_LINE = Pattern.compile("(\\d++)호선");
 
 	private static final Map<String, String> NUMBERED_COLORS = Map.of(
 		"1", "#0052A4", "2", "#00A84D", "3", "#EF7C1C", "4", "#00A5DE", "5", "#996CAC",

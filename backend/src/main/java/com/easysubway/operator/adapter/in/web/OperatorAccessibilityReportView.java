@@ -80,7 +80,7 @@ public record OperatorAccessibilityReportView(
 		}
 
 		public String reasonText() {
-			return String.join(", ", reasons);
+			return reasons == null ? "" : String.join(", ", reasons);
 		}
 	}
 
@@ -101,7 +101,7 @@ public record OperatorAccessibilityReportView(
 		}
 
 		public String reasonText() {
-			return String.join(", ", reasons);
+			return reasons == null ? "" : String.join(", ", reasons);
 		}
 	}
 }
