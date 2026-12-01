@@ -399,7 +399,16 @@ public class JdbcPushNotificationOutboxRepository implements
 		if (notificationIds == null || notificationIds.isEmpty()) {
 			return List.of();
 		}
-		List<String> distinctIds = new ArrayList<>(new LinkedHashSet<>(notificationIds));
+		LinkedHashSet<String> distinctSet = new LinkedHashSet<>(notificationIds.size());
+		for (String notificationId : notificationIds) {
+			if (notificationId != null) {
+				distinctSet.add(notificationId);
+			}
+		}
+		if (distinctSet.isEmpty()) {
+			return List.of();
+		}
+		List<String> distinctIds = new ArrayList<>(distinctSet);
 		List<PushNotification> results = new ArrayList<>(distinctIds.size());
 		for (int start = 0; start < distinctIds.size(); start += BULK_BATCH_CHUNK_SIZE) {
 			List<String> chunk = distinctIds.subList(

@@ -6,10 +6,14 @@ import com.easysubway.notification.domain.DevicePlatform;
 import com.easysubway.notification.domain.NotificationSettings;
 import com.easysubway.notification.domain.RegisteredDevice;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 
 @DisplayName("JDBC 알림 설정 저장소")
@@ -123,6 +127,60 @@ class JdbcNotificationPreferenceRepositoryTest {
 			.contains(settings("anonymous-user-2", false, false, true, true, 9));
 		assertThat(repository.loadDevices("anonymous-user-2"))
 			.containsExactly(device("anonymous-user-2", DevicePlatform.IOS, "token-c", 8));
+	}
+
+	@Test
+	@DisplayName("사용자 일괄 설정·기기 조회는 null·중복을 제거하고 500건 단위로 청크 조회한다")
+	void loadSettingsAndDevicesByUserIdsDeduplicatesFiltersNullsAndChunks() {
+		assertThat(repository.loadNotificationSettingsByUserIds(null)).isEmpty();
+		assertThat(repository.loadNotificationSettingsByUserIds(List.of())).isEmpty();
+		assertThat(repository.loadNotificationSettingsByUserIds(Arrays.asList((String) null, null))).isEmpty();
+		assertThat(repository.loadDevicesByUserIds(null)).isEmpty();
+		assertThat(repository.loadDevicesByUserIds(List.of())).isEmpty();
+		assertThat(repository.loadDevicesByUserIds(Arrays.asList((String) null, null))).isEmpty();
+
+		List<Integer> observedSettingsChunks = new ArrayList<>();
+		List<Integer> observedDeviceChunks = new ArrayList<>();
+		var dataSource = new DriverManagerDataSource(
+			"jdbc:h2:mem:notification-preferences;MODE=PostgreSQL;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE",
+			"sa",
+			""
+		);
+		var recordingJdbcTemplate = new JdbcTemplate(dataSource) {
+			@Override
+			public <T> List<T> query(String sql, RowMapper<T> rowMapper, Object... args) {
+				if (sql.contains("FROM notification_settings WHERE user_id IN (")) {
+					observedSettingsChunks.add(args.length);
+				} else if (sql.contains("FROM registered_devices WHERE user_id IN (")) {
+					observedDeviceChunks.add(args.length);
+				}
+				return super.query(sql, rowMapper, args);
+			}
+		};
+		var chunkedRepository = new JdbcNotificationPreferenceRepository(recordingJdbcTemplate);
+
+		List<String> userIds = new ArrayList<>(508);
+		userIds.add(null);
+		for (int index = 0; index < 505; index++) {
+			String userId = "bulk-user-" + index;
+			userIds.add(userId);
+			if (index == 0 || index == 504) {
+				chunkedRepository.saveNotificationSettings(settings(userId, true, false, true, false, 9));
+				chunkedRepository.saveRegisteredDevice(device(userId, DevicePlatform.ANDROID, "tok-" + index, 9));
+			}
+		}
+		userIds.add("bulk-user-0");
+		userIds.add(null);
+
+		var loadedSettings = chunkedRepository.loadNotificationSettingsByUserIds(userIds);
+		var loadedDevices = chunkedRepository.loadDevicesByUserIds(userIds);
+
+		assertThat(observedSettingsChunks).containsExactly(500, 5);
+		assertThat(observedDeviceChunks).containsExactly(500, 5);
+		assertThat(loadedSettings).containsOnlyKeys("bulk-user-0", "bulk-user-504");
+		assertThat(loadedDevices).containsOnlyKeys("bulk-user-0", "bulk-user-504");
+		assertThat(loadedDevices.get("bulk-user-0"))
+			.containsExactly(device("bulk-user-0", DevicePlatform.ANDROID, "tok-0", 9));
 	}
 
 	private NotificationSettings settings(

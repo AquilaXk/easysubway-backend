@@ -388,6 +388,52 @@ class JdbcPushNotificationOutboxRepositoryTest {
 	}
 
 	@Test
+	@DisplayName("식별자 조회는 null 원소를 제외하고 500의 배수(500·1000·1001) 청크 경계를 정확히 분할한다")
+	void loadPushNotificationsByIdsFiltersNullsAndHandlesExactChunkBoundaries() {
+		List<Integer> observedInPlaceholderCounts = new ArrayList<>();
+		var recordingJdbcTemplate = new JdbcTemplate(jdbcTemplate.getDataSource()) {
+			@Override
+			public <T> List<T> query(String sql, RowMapper<T> rowMapper, Object... args) {
+				if (sql.contains("WHERE notification_id IN (")) {
+					observedInPlaceholderCounts.add(args.length);
+					for (Object arg : args) {
+						assertThat(arg).isNotNull();
+					}
+				}
+				return super.query(sql, rowMapper, args);
+			}
+		};
+		var chunkedRepository = new JdbcPushNotificationOutboxRepository(recordingJdbcTemplate);
+
+		assertThat(chunkedRepository.loadPushNotificationsByIds(Arrays.asList((String) null, null))).isEmpty();
+		assertThat(observedInPlaceholderCounts).isEmpty();
+
+		List<PushNotification> notifications = new ArrayList<>(1001);
+		List<String> ids1001 = new ArrayList<>(1001);
+		for (int index = 0; index < 1001; index++) {
+			String id = "push-boundary-" + index;
+			notifications.add(notification(id, "user-boundary", PushNotificationType.REPORT_STATUS, 9));
+			ids1001.add(id);
+		}
+		chunkedRepository.savePendingPushNotificationsIfAbsent(notifications);
+
+		List<String> ids500WithNulls = new ArrayList<>(502);
+		ids500WithNulls.add(null);
+		ids500WithNulls.addAll(ids1001.subList(0, 500));
+		ids500WithNulls.add(null);
+		assertThat(chunkedRepository.loadPushNotificationsByIds(ids500WithNulls)).hasSize(500);
+		assertThat(observedInPlaceholderCounts).containsExactly(500);
+
+		observedInPlaceholderCounts.clear();
+		assertThat(chunkedRepository.loadPushNotificationsByIds(ids1001.subList(0, 1000))).hasSize(1000);
+		assertThat(observedInPlaceholderCounts).containsExactly(500, 500);
+
+		observedInPlaceholderCounts.clear();
+		assertThat(chunkedRepository.loadPushNotificationsByIds(ids1001)).hasSize(1001);
+		assertThat(observedInPlaceholderCounts).containsExactly(500, 500, 1);
+	}
+
+	@Test
 	@DisplayName("배치 저장이 SUCCESS_NO_INFO(-2)를 반환해도 500건 초과 충돌 재조회를 안전하게 청크 처리한다")
 	void savePendingPushNotificationsIfAbsentHandlesSuccessNoInfoAcrossChunks() {
 		List<Integer> observedInPlaceholderCounts = new ArrayList<>();
