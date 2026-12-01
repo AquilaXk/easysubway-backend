@@ -83,7 +83,6 @@ class EasySubwayBackendApplicationTests {
 			"easysubway.report.upload.object-storage-access-key=prod-object-storage-access-key",
 			"easysubway.report.upload.object-storage-secret-key=prod-object-storage-secret-key-with-enough-entropy",
 			"easysubway.report.upload.object-storage-region=ap-northeast-2",
-			"management.server.port=",
 			"management.endpoint.health.show-details=always"
 		}
 	)
@@ -187,7 +186,6 @@ class EasySubwayBackendApplicationTests {
 			"EASYSUBWAY_OBJECT_STORAGE_ACCESS_KEY=prod-object-storage-access-key",
 			"EASYSUBWAY_OBJECT_STORAGE_SECRET_KEY=prod-object-storage-secret-key-with-enough-entropy",
 			"EASYSUBWAY_OBJECT_STORAGE_REGION=ap-northeast-2",
-			"EASYSUBWAY_MANAGEMENT_PORT=",
 			"management.endpoint.health.show-details=always"
 		}
 	)

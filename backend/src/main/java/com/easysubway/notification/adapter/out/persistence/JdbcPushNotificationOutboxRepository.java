@@ -22,6 +22,7 @@ import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -398,24 +399,31 @@ public class JdbcPushNotificationOutboxRepository implements
 		if (notificationIds == null || notificationIds.isEmpty()) {
 			return List.of();
 		}
-		String placeholders = String.join(", ", java.util.Collections.nCopies(notificationIds.size(), "?"));
-		return jdbcTemplate.query(
-			"""
-				SELECT notification_id,
-					user_id,
-					platform,
-					device_token,
-					notification_type,
-					title,
-					body,
-					status,
-					failure_reason,
-					created_at
-				FROM push_notification_outbox
-				WHERE notification_id IN (""" + placeholders + ")",
-			this::mapPushNotification,
-			notificationIds.toArray()
-		);
+		List<String> distinctIds = new ArrayList<>(new LinkedHashSet<>(notificationIds));
+		List<PushNotification> results = new ArrayList<>(distinctIds.size());
+		for (int start = 0; start < distinctIds.size(); start += BULK_BATCH_CHUNK_SIZE) {
+			List<String> chunk = distinctIds.subList(
+				start, Math.min(start + BULK_BATCH_CHUNK_SIZE, distinctIds.size()));
+			String placeholders = String.join(", ", Collections.nCopies(chunk.size(), "?"));
+			results.addAll(jdbcTemplate.query(
+				"""
+					SELECT notification_id,
+						user_id,
+						platform,
+						device_token,
+						notification_type,
+						title,
+						body,
+						status,
+						failure_reason,
+						created_at
+					FROM push_notification_outbox
+					WHERE notification_id IN (""" + placeholders + ")",
+				this::mapPushNotification,
+				chunk.toArray()
+			));
+		}
+		return results;
 	}
 
 	// 이력 필터를 화이트리스트 컬럼으로만 조립한다. 키워드는 제목·본문만 매칭하고(수신자 식별자는 제외)

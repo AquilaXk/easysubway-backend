@@ -6,12 +6,16 @@ import com.easysubway.notification.domain.DevicePlatform;
 import com.easysubway.notification.domain.PushNotification;
 import com.easysubway.notification.domain.PushNotificationStatus;
 import com.easysubway.notification.domain.PushNotificationType;
+import java.sql.Statement;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 
 @DisplayName("JDBC 푸시 알림 outbox 저장소")
@@ -342,6 +346,114 @@ class JdbcPushNotificationOutboxRepositoryTest {
 			.extracting(PushNotification::notificationId)
 			.containsExactlyInAnyOrder("push-1", "push-3");
 		assertThat(repository.loadPushNotificationsByIds(List.of())).isEmpty();
+		assertThat(repository.loadPushNotificationsByIds(null)).isEmpty();
+	}
+
+	@Test
+	@DisplayName("500건 초과 식별자 조회는 500건 이하 청크로 나누고 청크 경계 중복 식별자를 중복 반환하지 않는다")
+	void loadPushNotificationsByIdsChunksLargeListsAndDeduplicatesAcrossChunks() {
+		List<Integer> observedInPlaceholderCounts = new ArrayList<>();
+		var recordingJdbcTemplate = new JdbcTemplate(jdbcTemplate.getDataSource()) {
+			@Override
+			public <T> List<T> query(String sql, RowMapper<T> rowMapper, Object... args) {
+				if (sql.contains("WHERE notification_id IN (")) {
+					observedInPlaceholderCounts.add(args.length);
+				}
+				return super.query(sql, rowMapper, args);
+			}
+		};
+		var chunkedRepository = new JdbcPushNotificationOutboxRepository(recordingJdbcTemplate);
+
+		List<PushNotification> notifications = new ArrayList<>();
+		List<String> requestedIds = new ArrayList<>();
+		for (int index = 0; index < 505; index++) {
+			String id = "push-chunk-" + index;
+			notifications.add(notification(id, "user-chunk", PushNotificationType.REPORT_STATUS, 9));
+			requestedIds.add(id);
+		}
+		chunkedRepository.savePendingPushNotificationsIfAbsent(notifications);
+		// 누락 1건 + 첫 청크와 두 번째 청크 경계를 넘는 중복 식별자 추가
+		requestedIds.add("push-missing");
+		requestedIds.add("push-chunk-0");
+		requestedIds.add("push-chunk-504");
+
+		List<PushNotification> loaded = chunkedRepository.loadPushNotificationsByIds(requestedIds);
+
+		assertThat(observedInPlaceholderCounts).containsExactly(500, 6);
+		assertThat(loaded).hasSize(505);
+		assertThat(loaded)
+			.extracting(PushNotification::notificationId)
+			.contains("push-chunk-0", "push-chunk-499", "push-chunk-500", "push-chunk-504")
+			.doesNotContain("push-missing");
+	}
+
+	@Test
+	@DisplayName("배치 저장이 SUCCESS_NO_INFO(-2)를 반환해도 500건 초과 충돌 재조회를 안전하게 청크 처리한다")
+	void savePendingPushNotificationsIfAbsentHandlesSuccessNoInfoAcrossChunks() {
+		List<Integer> observedInPlaceholderCounts = new ArrayList<>();
+		var pgRewriteJdbcTemplate = new JdbcTemplate(jdbcTemplate.getDataSource()) {
+			@Override
+			public int[] batchUpdate(String sql, List<Object[]> batchArgs) {
+				int[] actual = super.batchUpdate(sql, batchArgs);
+				int[] rewritten = new int[actual.length];
+				Arrays.fill(rewritten, Statement.SUCCESS_NO_INFO);
+				return rewritten;
+			}
+
+			@Override
+			public <T> List<T> query(String sql, RowMapper<T> rowMapper, Object... args) {
+				if (sql.contains("WHERE notification_id IN (")) {
+					observedInPlaceholderCounts.add(args.length);
+				}
+				return super.query(sql, rowMapper, args);
+			}
+		};
+		var pgRewriteRepository = new JdbcPushNotificationOutboxRepository(pgRewriteJdbcTemplate);
+
+		var alreadySent = notification(
+			"push-batch-0",
+			"user-batch",
+			PushNotificationType.REPORT_STATUS,
+			PushNotificationStatus.SENT,
+			8
+		);
+		pgRewriteRepository.savePushNotification(alreadySent);
+
+		List<PushNotification> batch = new ArrayList<>();
+		for (int index = 0; index < 505; index++) {
+			batch.add(notification("push-batch-" + index, "user-batch", PushNotificationType.REPORT_STATUS, 9));
+		}
+
+		List<PushNotification> resolved = pgRewriteRepository.savePendingPushNotificationsIfAbsent(batch);
+
+		assertThat(observedInPlaceholderCounts).containsExactly(500, 5);
+		assertThat(resolved).hasSize(505);
+		assertThat(resolved.getFirst()).isEqualTo(alreadySent);
+		assertThat(resolved.getLast().notificationId()).isEqualTo("push-batch-504");
+		assertThat(resolved.getLast().status()).isEqualTo(PushNotificationStatus.PENDING);
+	}
+
+	@Test
+	@DisplayName("실패 알림 재대기 배치는 빈 목록·실패 외 상태를 건너뛰고 실패 건만 초기화한다")
+	void resetFailedPushNotificationsToPendingUpdatesFailedOnly() {
+		var failed = failedNotification("push-fail-1", "user-1", PushNotificationType.REPORT_STATUS, "timeout", 9);
+		var sent = notification("push-sent-1", "user-1", PushNotificationType.REPORT_STATUS, PushNotificationStatus.SENT, 10);
+		repository.savePushNotification(failed);
+		repository.savePushNotification(sent);
+
+		assertThat(repository.savePendingPushNotificationsIfAbsent(null)).isEmpty();
+		assertThat(repository.savePendingPushNotificationsIfAbsent(List.of())).isEmpty();
+		var singlePending = notification("push-single-1", "user-1", PushNotificationType.REPORT_STATUS, 11);
+		assertThat(repository.savePendingPushNotificationsIfAbsent(List.of(singlePending)))
+			.containsExactly(singlePending);
+
+		assertThat(repository.resetFailedPushNotificationsToPending(null)).isZero();
+		assertThat(repository.resetFailedPushNotificationsToPending(List.of())).isZero();
+		assertThat(repository.resetFailedPushNotificationsToPending(List.of(sent))).isZero();
+		assertThat(repository.resetFailedPushNotificationsToPending(Arrays.asList(null, failed, sent))).isEqualTo(1);
+		assertThat(repository.loadPushNotificationsByIds(List.of("push-fail-1")))
+			.extracting(PushNotification::status, PushNotification::failureReason)
+			.containsExactly(tuple(PushNotificationStatus.PENDING, null));
 	}
 
 	private static com.easysubway.notification.application.port.in.PushNotificationHistoryQuery query(
