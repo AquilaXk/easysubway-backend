@@ -119,6 +119,7 @@ test('Backend #523 every default target class pattern still names a production c
   assert.ok(patterns.length >= 8 && patterns.length <= 12, 'covers core policy, raptor planner, adapter, and route search service classes');
   for (const required of [
     'com.easysubway.route.application.service.RouteTimetableRaptorPlanner*',
+    'com.easysubway.route.application.service.RaptorAccessTransitions*',
     'com.easysubway.route.application.service.RouteSearchService*',
     'com.easysubway.route.application.service.JourneyRaptorAdapter*',
   ]) {
