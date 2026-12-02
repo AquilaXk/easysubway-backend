@@ -83,7 +83,7 @@ const phaseTwoFixture = () => {
 
 test('Phase B policy, reviewed baseline and JaCoCo report are closed evidence', () => {
   assert.equal(digest(trackedPolicyBytes), '78b16cc6a62f9625c051c2d0fe4f9ac61341180e53983bdbc3fbd35257bc968b');
-  assert.equal(digest(trackedBaselineBytes), 'c4dfb0d00ec6f78376bd414d40a70683d38cad2ea0056c1cd6a8d5776791c09d');
+  assert.equal(digest(trackedBaselineBytes), 'fb5319f20dd2d70adfb8ba4d3133daf1d7eb9d249eefef4b4edd0f0e85901051');
   assert.deepEqual(parseCanonicalJson(trackedPolicyBytes, 'policy'), fixturePolicy());
   assert.equal(validatePolicy(fixturePolicy()), true);
   const trackedBaseline = JSON.parse(trackedBaselineBytes);

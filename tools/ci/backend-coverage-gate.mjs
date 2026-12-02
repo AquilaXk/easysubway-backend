@@ -15,7 +15,7 @@ import { basename, dirname, join, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const POLICY_SHA256 = '78b16cc6a62f9625c051c2d0fe4f9ac61341180e53983bdbc3fbd35257bc968b';
-const BASELINE_SHA256 = 'c4dfb0d00ec6f78376bd414d40a70683d38cad2ea0056c1cd6a8d5776791c09d';
+const BASELINE_SHA256 = 'fb5319f20dd2d70adfb8ba4d3133daf1d7eb9d249eefef4b4edd0f0e85901051';
 const POLICY_PHASE_A = 'DISCOVERY_REMOTE_RED';
 const POLICY_PHASE_B = 'ENFORCED_DECREASE_ONLY';
 const BASELINE_PHASE_A = 'UNREVIEWED_DISCOVERY';
